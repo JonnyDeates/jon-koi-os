@@ -2,6 +2,8 @@
 # NixOS and Home Manager module as `hostVars`, so nothing under modules/ needs
 # to hardcode a monitor name, interface, IP, path or locale.
 rec {
+  system = "x86_64-linux";
+
   # Git identity
   gitUsername = "JonnyDeates";
   gitEmail = "jonnydeates@gmail.com";

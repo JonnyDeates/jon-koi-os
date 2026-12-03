@@ -1,8 +1,11 @@
-# The animated space wallpaper, from its own flake (github:JonnyDeates/nix-space-wallpaper). Super+Alt+W
-# toggles it (hyprland.nix).
+# The animated space wallpaper, from NUR (nur.repos.jonnydeates, built from
+# github:JonnyDeates/nur-packages): the same module and package NUR users get.
+# Super+Alt+W toggles it (hyprland.nix).
 { inputs, hostVars, ... }:
 {
-  imports = [ inputs.space-wallpaper.homeManagerModules.default ];
+  imports = [
+    inputs.nur.legacyPackages.${hostVars.system}.repos.jonnydeates.homeModules.space-wallpaper
+  ];
 
   services.space-wallpaper = {
     enable = true;

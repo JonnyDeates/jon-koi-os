@@ -6,8 +6,10 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager/release-25.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    space-wallpaper.url = "github:JonnyDeates/nix-space-wallpaper";
-    space-wallpaper.inputs.nixpkgs.follows = "nixpkgs";
+    # NUR: the space wallpaper comes from it (nur.repos.jonnydeates), so this
+    # config runs exactly what NUR users get.
+    nur.url = "github:nix-community/NUR";
+    nur.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
