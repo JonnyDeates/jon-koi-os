@@ -4,7 +4,9 @@
 { pkgs, hostVars }:
 {
   emoji-picker = pkgs.callPackage ./emoji-picker.nix { };
-  list-hypr-bindings = pkgs.callPackage ./list-hypr-bindings.nix { inherit hostVars; };
+  list-hypr-bindings = pkgs.callPackage ./list-hypr-bindings.nix {
+    binds = import ../modules/home/hyprland/binds.nix { inherit (hostVars) terminal browser; };
+  };
   rofi-launcher = pkgs.callPackage ./rofi-launcher.nix { };
   screenshootin = pkgs.callPackage ./screenshootin.nix { };
   svgview = pkgs.callPackage ./svgview/package.nix { };

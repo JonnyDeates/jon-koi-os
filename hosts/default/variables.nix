@@ -40,14 +40,15 @@ rec {
   monitorNames = map (m: m.name) monitors;
   primaryMonitor = (builtins.head (builtins.filter (m: m.primary or false) monitors)).name;
   previewMonitor = (builtins.head (builtins.filter (m: m.preview or false) monitors)).name;
-  # Hyprland `monitor =` lines generated from `monitors`.
-  extraMonitorSettings = builtins.concatStringsSep "\n" (
-    map (
-      m:
-      "monitor = ${m.name}, ${m.mode}, ${m.position}, ${toString m.scale}"
-      + (if m ? transform then ", transform, ${toString m.transform}" else "")
-    ) monitors
-  );
+  # Hyprland `monitor =` values generated from `monitors` (plus a catch-all).
+  hyprlandMonitors = [
+    ",preferred,auto,1"
+  ]
+  ++ map (
+    m:
+    "${m.name}, ${m.mode}, ${m.position}, ${toString m.scale}"
+    + (if m ? transform then ", transform, ${toString m.transform}" else "")
+  ) monitors;
 
   # Waybar / programs
   clock24h = true;
