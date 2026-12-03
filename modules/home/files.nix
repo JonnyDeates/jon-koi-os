@@ -48,6 +48,10 @@
         "image/tiff" = "imv-dir.desktop";
         "image/svg+xml" = "imv-dir.desktop";
         "image/avif" = "imv-dir.desktop";
+        "video/mp4" = "umpv.desktop";
+        "video/x-matroska" = "umpv.desktop";
+        "video/webm" = "umpv.desktop";
+        "video/quicktime" = "umpv.desktop";
       };
     };
   };

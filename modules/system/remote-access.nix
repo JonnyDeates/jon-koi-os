@@ -25,16 +25,9 @@ in
   # Also needs WoL enabled and ErP/deep-sleep disabled in the BIOS.
   networking.interfaces.eno1.wakeOnLan.enable = true;
 
-  # Boot straight into Hyprland so wayvnc is up after a remote wake, and log
-  # back in automatically if the session crashes or is logged out.
-  services.displayManager = {
-    autoLogin = {
-      enable = true;
-      user = "jonkoi";
-    };
-    defaultSession = "hyprland";
-    sddm.autoLogin.relogin = true;
-  };
+  # Autologin is intentionally off: SDDM asks for a password at boot.
+  # (wayvnc only starts once the Hyprland session is logged in.)
+  services.displayManager.defaultSession = "hyprland";
 
   environment.systemPackages = [ pkgs.wayvnc pkgs.ethtool ];
 }

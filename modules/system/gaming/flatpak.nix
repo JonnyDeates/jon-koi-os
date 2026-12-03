@@ -25,7 +25,15 @@ let
   amethystUrl = "https://github.com/ChrisDKN/Amethyst-Mod-Manager/releases/download/v${amethystVersion}/AmethystModManager.flatpak";
 
   # Apps the cleanup sweep must NOT remove (Flathub apps + the bundle app)
-  protectedFlatpaks = desiredFlatpaks ++ [ amethystId ];
+  # ArtCraft Launcher: also a GitHub release bundle (storytold/craft-launcher)
+  artcraftId = "ai.storyteller.artcraft-launcher";
+  artcraftVersion = "0.20.7";
+  artcraftUrl = "https://github.com/storytold/craft-launcher/releases/download/v${artcraftVersion}/artcraft-launcher-${artcraftVersion}-linux-x86_64.flatpak";
+
+  protectedFlatpaks = desiredFlatpaks ++ [
+    amethystId
+    artcraftId
+  ];
 in
 {
   services = {
@@ -73,6 +81,15 @@ in
       ${pkgs.flatpak}/bin/flatpak override ${amethystId} \
         --filesystem=/mnt/game_disc \
         --filesystem=/home/jonkoi/.var/app/com.valvesoftware.Steam
+
+      # Bootstrap ArtCraft Launcher from its GitHub release bundle if missing.
+      # Its runtime (org.freedesktop.Platform) is pulled from Flathub.
+      if ! ${pkgs.flatpak}/bin/flatpak info ${artcraftId} >/dev/null 2>&1; then
+        echo "Installing ArtCraft Launcher ${artcraftVersion}."
+        ${pkgs.curl}/bin/curl -fL -o /tmp/artcraft-launcher.flatpak "${artcraftUrl}"
+        ${pkgs.flatpak}/bin/flatpak install -y --bundle /tmp/artcraft-launcher.flatpak
+        rm -f /tmp/artcraft-launcher.flatpak
+      fi
 
       ${pkgs.flatpak}/bin/flatpak update -y
     '';
