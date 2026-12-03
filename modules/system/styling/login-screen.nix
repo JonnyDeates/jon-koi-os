@@ -1,25 +1,12 @@
 {
   pkgs,
-  lib,
   ...
 }:
 {
-  environment.systemPackages = with pkgs; [
-    sddm-astronaut
-    kdePackages.qtmultimedia
-    kdePackages.qtsvg
-    kdePackages.qtvirtualkeyboard
-    kdePackages.qtbase
-  ];
+  # SDDM runs its greeter on Wayland (below), so no X11 setupCommands/xrandr apply.
+  # The theme's Qt dependencies belong in sddm.extraPackages, not systemPackages.
   services = {
-    xserver = {
-      enable = true;
-      displayManager.setupCommands = ''
-        ${pkgs.xorg.xrandr}/bin/xrandr --output DP-1 --primary --auto
-        ${pkgs.xorg.xrandr}/bin/xrandr --output DP-2 --off
-        ${pkgs.xorg.xrandr}/bin/xrandr --output DP-3 --off
-      '';
-    };
+    xserver.enable = true;
 
     displayManager = {
       sddm = {

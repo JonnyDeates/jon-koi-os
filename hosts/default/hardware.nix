@@ -51,7 +51,7 @@
     ];
   };
   fileSystems."/mnt/large_disc" = {
-    device = "dev/disk/by-uuid/4cd79705-9f21-4ada-a3a9-811e65e9e311";
+    device = "/dev/disk/by-uuid/4cd79705-9f21-4ada-a3a9-811e65e9e311";
     fsType = "ext4";
     options = [
       "nofail"

@@ -4,9 +4,12 @@
   services.vaultwarden = {
     enable = true;
     dbBackend = "sqlite";
+    # Nightly sqlite backup + attachments/keys copy (vaultwarden's own backup job).
+    backupDir = "/var/backup/vaultwarden";
     config = {
       DOMAIN = "https://localhost";
-      SIGNUPS_ALLOWED = true;
+      # The account exists; nobody else should be able to register on this instance.
+      SIGNUPS_ALLOWED = false;
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
       WEB_VAULT_ENABLED = true;

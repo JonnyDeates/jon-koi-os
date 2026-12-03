@@ -16,8 +16,8 @@
       enable = false;
       autodetect = true;
     };
-    # Disables the periodic trimming of SSDs (which helps maintain SSD performance over time). You might disable it if you’re handling trim in another way or if it’s not needed for your hardware.
-    fstrim.enable = false;
+    # Weekly TRIM for the NVMe drives (no `discard` mount option is set, so this is the only trim).
+    fstrim.enable = true;
 
     # Activates the udisks2 service, which provides tools for managing storage devices (such as mounting/unmounting disks).
     udisks2.enable = true;

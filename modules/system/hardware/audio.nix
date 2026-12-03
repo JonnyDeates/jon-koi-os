@@ -28,7 +28,9 @@
       pulse.enable = true;
       jack.enable = true;
 
-      wireplumber.extraConfig = {
+      # The attribute name here becomes a file in wireplumber.conf.d/, so the
+      # bluez section has to be nested under it (not used as the file name).
+      wireplumber.extraConfig."10-bluez" = {
         "monitor.bluez.properties" = {
           "bluez5.enable-sbc-xq" = true;
           "bluez5.enable-msbc" = true;

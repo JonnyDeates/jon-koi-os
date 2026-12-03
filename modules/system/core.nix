@@ -3,10 +3,11 @@
 {
   nixpkgs.config.allowUnfree = true;
 
-  # Weekly /tmp cleanup — systemd-tmpfiles-clean.timer runs daily and removes
-  # files older than 7d (safer than a hard wipe; leaves active sockets/locks alone).
+  # /tmp is wiped at boot (boot.tmp.cleanOnBoot in hosts/default/config.nix).
+  # /var/lib/secrets holds root-only credentials that services load with
+  # systemd LoadCredential= (never committed to this repo).
   systemd.tmpfiles.rules = [
-    "d /tmp 1777 root root 7d"
+    "d /var/lib/secrets 0700 root root -"
   ];
 
   # Set your time zone.
@@ -74,7 +75,12 @@
 
   services = {
     speechd.enable = true;
-    openssh.enable = true;
+    openssh = {
+      enable = true;
+      # Key-only login is enabled in a second step, after the device keys in
+      # hosts/default/users.nix have been tested. Until then password auth stays on.
+      settings.PermitRootLogin = "no";
+    };
     rpcbind.enable = false;
     nfs.server.enable = false;
   };
@@ -98,21 +104,9 @@
       }
     })
   '';
-  security.sudo.extraRules = [
-    {
-      users = [ username ];
-      groups = [ 1006 ];
-      commands = [
-        {
-          command = "/run/current-system/sw/bin/adb";
-          options = [
-            "SETENV"
-            "NOPASSWD"
-          ];
-        }
-      ];
-    }
-  ];
+  # adb needs no sudo: programs.adb.enable + the adbusers group grant device
+  # access. (A former NOPASSWD+SETENV rule for adb was removed; SETENV lets the
+  # caller carry arbitrary environment into a root process.)
 
   # Optimization settings and garbage collection automation
   nix = {

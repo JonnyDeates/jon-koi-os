@@ -10,15 +10,21 @@ let
   pause = import ./pause.nix { inherit pkgs; };
   pythonWithDeps = pkgs.python312.withPackages (ps: [ ps.aioesphomeapi ]);
 
+  # The ESPHome noise key lives in a root-only file and is handed to the
+  # service through systemd's LoadCredential= (see serviceConfig below).
+  pskFile = "/var/lib/secrets/esphome-psk";
+
   deskControlScript = pkgs.writeScript "desk-control" ''
     #!${pythonWithDeps}/bin/python3
+    import os
     import sys
     import asyncio
+    from pathlib import Path
     import aioesphomeapi
 
     ESP32_HOST = "192.168.1.7"
     ESP32_PORT = 6053
-    NOISE_PSK = "PAVmcZTXrMAFIZqH59pCWZTtC+4qJbeN9Oeegym6NyU="
+    NOISE_PSK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "esphome-psk").read_text().strip()
 
     BUTTONS = {
         "sit": 577793763,
@@ -110,10 +116,13 @@ in
   config = {
     systemd.services.stand-enforcer = {
       description = "Random standing desk enforcement (50% chance, max once per hour, 9AM-5PM)";
+      # Stay quiet until the secret has been provisioned on this machine.
+      unitConfig.ConditionPathExists = pskFile;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = false;
         User = "${username}";
+        LoadCredential = [ "esphome-psk:${pskFile}" ];
         Environment = [
           "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
           "WAYLAND_DISPLAY=wayland-1"

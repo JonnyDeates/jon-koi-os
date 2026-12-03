@@ -4,7 +4,9 @@ pkgs.writeShellScriptBin "vaultwarden-backup" ''
   BACKUP_DIR="/home/${username}/Backups/vaultwarden"
   SERVER_URL="https://jonsvault.jonnydeates.com"
   DEFAULT_EMAIL="jond7337@gmail.com"
-  LOG_FILE="/tmp/vaultwarden-backup.log"
+  LOG_DIR="''${XDG_STATE_HOME:-$HOME/.local/state}"
+  mkdir -p "$LOG_DIR"
+  LOG_FILE="$LOG_DIR/vaultwarden-backup.log"
   TIMESTAMP=$(date +%Y%m%d_%H%M%S)
   BACKUP_FILE="$BACKUP_DIR/vault_backup_$TIMESTAMP.json"
 
@@ -44,8 +46,8 @@ pkgs.writeShellScriptBin "vaultwarden-backup" ''
       exit 1
     fi
 
-    EMAIL=$(echo "$CREDS" | cut -d'|' -f1)
-    PASSWORD=$(echo "$CREDS" | cut -d'|' -f2)
+    # yad joins fields with '|'; a '|' inside the password is not supported.
+    IFS='|' read -r EMAIL PASSWORD _ <<< "$CREDS"
 
     if [ -z "$EMAIL" ] || [ -z "$PASSWORD" ]; then
       notify-send -u critical "Vaultwarden Backup" "Email and password are required"
@@ -55,8 +57,9 @@ pkgs.writeShellScriptBin "vaultwarden-backup" ''
 
     log "Attempting login for $EMAIL"
 
-    # Login to vault
-    LOGIN_RESULT=$(${pkgs.bitwarden-cli}/bin/bw login "$EMAIL" "$PASSWORD" --raw 2>&1) || true
+    # Login to vault. The password goes through the environment, never argv
+    # (argv is world-readable via /proc/*/cmdline).
+    LOGIN_RESULT=$(BW_PASSWORD="$PASSWORD" ${pkgs.bitwarden-cli}/bin/bw login "$EMAIL" --passwordenv BW_PASSWORD --raw 2>&1) || true
     log "Login result length: ''${#LOGIN_RESULT}"
 
     if [ -z "$LOGIN_RESULT" ] || [[ "$LOGIN_RESULT" == *"error"* ]] || [[ "$LOGIN_RESULT" == *"Invalid"* ]]; then
@@ -93,8 +96,8 @@ pkgs.writeShellScriptBin "vaultwarden-backup" ''
 
     log "Attempting unlock"
 
-    # Unlock vault
-    UNLOCK_RESULT=$(${pkgs.bitwarden-cli}/bin/bw unlock "$PASSWORD" --raw 2>&1) || true
+    # Unlock vault (password via environment, see login above)
+    UNLOCK_RESULT=$(BW_PASSWORD="$PASSWORD" ${pkgs.bitwarden-cli}/bin/bw unlock --passwordenv BW_PASSWORD --raw 2>&1) || true
     log "Unlock result length: ''${#UNLOCK_RESULT}"
 
     if [ -z "$UNLOCK_RESULT" ] || [[ "$UNLOCK_RESULT" == *"error"* ]] || [[ "$UNLOCK_RESULT" == *"Invalid"* ]]; then

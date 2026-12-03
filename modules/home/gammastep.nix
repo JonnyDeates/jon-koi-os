@@ -10,8 +10,6 @@ let
 
   # --- THE GUI SCRIPT ---
   gammaGui = pkgs.writeShellScriptBin "gamma-gui" ''
-        #!${pkgs.bash}/bin/bash
-
         CONFIG_FILE="${configPath}"
 
         # 1. Read Status
@@ -29,10 +27,10 @@ let
 
         # Read existing values
         if [ -f "$CONFIG_FILE" ]; then
-            CUR_TEMP=$(grep "temp-night" $CONFIG_FILE | cut -d'=' -f2)
-            CUR_BRIGHT=$(grep "brightness-night" $CONFIG_FILE | cut -d'=' -f2)
-            CUR_DAWN=$(grep "dawn-time" $CONFIG_FILE | cut -d'=' -f2)
-            CUR_DUSK=$(grep "dusk-time" $CONFIG_FILE | cut -d'=' -f2)
+            CUR_TEMP=$(grep "temp-night" "$CONFIG_FILE" | cut -d'=' -f2)
+            CUR_BRIGHT=$(grep "brightness-night" "$CONFIG_FILE" | cut -d'=' -f2)
+            CUR_DAWN=$(grep "dawn-time" "$CONFIG_FILE" | cut -d'=' -f2)
+            CUR_DUSK=$(grep "dusk-time" "$CONFIG_FILE" | cut -d'=' -f2)
         fi
 
         : ''${CUR_TEMP:=$DEF_TEMP}
@@ -71,7 +69,7 @@ let
         fi
 
         # 4. Write Config
-        mkdir -p $(dirname "$CONFIG_FILE")
+        mkdir -p "$(dirname "$CONFIG_FILE")"
         cat > "$CONFIG_FILE" <<EOF
     [general]
     temp-day=6500
@@ -87,7 +85,7 @@ let
 
     [manual]
     lat=30.633
-    lon=97.678
+    lon=-97.678
     EOF
 
         # 5. Apply State
@@ -111,7 +109,7 @@ let
   # Only creates default config if missing, does NOT launch GUI (prevents hanging)
   gammastartScript = pkgs.writeShellScriptBin "gammastart" ''
     if [ ! -f "${configPath}" ]; then
-      mkdir -p $(dirname "${configPath}")
+      mkdir -p "$(dirname "${configPath}")"
       echo "[general]" > "${configPath}"
       echo "temp-night=2500" >> "${configPath}"
       echo "brightness-night=0.7" >> "${configPath}"
@@ -119,7 +117,7 @@ let
       echo "adjustment-method=wayland" >> "${configPath}"
       echo "[manual]" >> "${configPath}"
       echo "lat=30.633" >> "${configPath}"
-      echo "lon=97.678" >> "${configPath}"
+      echo "lon=-97.678" >> "${configPath}"
     fi
     ${pkgs.gammastep}/bin/gammastep -c ${configPath}
   '';

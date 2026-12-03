@@ -40,12 +40,6 @@ in
     flatpak.enable = true;
   };
   environment.systemPackages = [ pkgs.flatpak-builder ];
-  systemd.services.flatpak-repo = {
-    path = [ pkgs.flatpak ];
-    script = ''
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    '';
-  };
   system.activationScripts.flatpakManagement = {
     text = ''
       ${pkgs.flatpak}/bin/flatpak remote-add --if-not-exists flathub \

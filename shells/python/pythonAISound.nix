@@ -27,7 +27,7 @@ pkgs.mkShell {
     export ROCM_PATH=${pkgs.rocmPackages.clr}
     export HIP_VISIBLE_DEVICES=0
     export HSA_OVERRIDE_GFX_VERSION=11.0.0
-    export HCC_AMDGPU_TARGET=gfx1100x
+    export HCC_AMDGPU_TARGET=gfx1100
     export PYTORCH_ROCM_ARCH=gfx1100
 
     if [ ! -d .venv ]; then
@@ -37,8 +37,8 @@ pkgs.mkShell {
 
     echo "✅ ROCm dev shell ready."
     pip install -U pip wheel setuptools
-    pip install --index-url https://download.pytorch.org/whl/rocm6.0
-    pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1
+    # ROCm wheels must come from the PyTorch ROCm index; the default PyPI wheels are CUDA builds.
+    pip install --index-url https://download.pytorch.org/whl/rocm6.0 torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1
     pip install transformers accelerate soundfile numpy
   '';
 }

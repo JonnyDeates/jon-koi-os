@@ -23,17 +23,11 @@
     # Network diagnostics tool
     mtr.enable = true;
   };
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
   networking.firewall = {
     enable = true;
-    interfaces."enp15s0u2".allowedTCPPortRanges = [
-      {
-        from = 0;
-        to = 65534;
-      }
-    ];
+    # enp15s0u2 is the USB network link to the Spotify Car Thing (DeskThing).
+    # Only the DeskThing server port is open on it; it used to be every TCP
+    # port, which also exposed sshd, CUPS and wayvnc on that link.
+    interfaces."enp15s0u2".allowedTCPPorts = [ 8891 ];
   };
 }

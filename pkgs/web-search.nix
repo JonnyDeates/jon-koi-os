@@ -1,43 +1,40 @@
 { pkgs }:
 
+# Pick a site in rofi, type a query, open the URL-encoded search in the browser.
 pkgs.writeShellScriptBin "web-search" ''
-    declare -A URLS
+  set -euo pipefail
 
-    URLS=(
-      ["🌎 Search"]="https://search.brave.com/search?q="
-      ["❄️  Unstable Packages"]="https://search.nixos.org/packages?channel=unstable&from=0&size=50&sort=relevance&type=packages&query="
-      ["🎞️ YouTube"]="https://www.youtube.com/results?search_query="
-      ["🦥 Arch Wiki"]="https://wiki.archlinux.org/title/"
-      ["🐃 Gentoo Wiki"]="https://wiki.gentoo.org/index.php?title="
-    )
+  # Parallel arrays keep the menu order stable (an associative array would not).
+  names=(
+    "🌎 Search"
+    "❄️  Unstable Packages"
+    "🎞️ YouTube"
+    "🦥 Arch Wiki"
+    "🐃 Gentoo Wiki"
+  )
+  urls=(
+    "https://search.brave.com/search?q="
+    "https://search.nixos.org/packages?channel=unstable&from=0&size=50&sort=relevance&type=packages&query="
+    "https://www.youtube.com/results?search_query="
+    "https://wiki.archlinux.org/title/"
+    "https://wiki.gentoo.org/index.php?title="
+  )
 
-    # List for rofi
-    gen_list() {
-      for i in "''${!URLS[@]}"
-      do
-        echo "$i"
-      done
-    }
+  platform=$(printf '%s\n' "''${names[@]}" | ${pkgs.rofi}/bin/rofi -dmenu -i -p "Search with") || exit 0
+  [ -n "$platform" ] || exit 0
 
-    main() {
-      # Pass the list to rofi
-      platform=$( (gen_list) | ${pkgs.wofi}/bin/wofi -dmenu )
+  base=""
+  for i in "''${!names[@]}"; do
+    if [ "''${names[$i]}" = "$platform" ]; then
+      base="''${urls[$i]}"
+      break
+    fi
+  done
+  [ -n "$base" ] || exit 0
 
-      if [[ -n "$platform" ]]; then
-        query=$( (echo ) | ${pkgs.wofi}/bin/wofi -dmenu )
+  query=$(${pkgs.rofi}/bin/rofi -dmenu -p "$platform" < /dev/null) || exit 0
+  [ -n "$query" ] || exit 0
 
-        if [[ -n "$query" ]]; then
-  	url=''${URLS[$platform]}$query
-  	xdg-open "$url"
-        else
-  	exit
-        fi
-      else
-        exit
-      fi
-    }
-
-    main
-
-    exit 0
+  encoded=$(${pkgs.jq}/bin/jq -rn --arg q "$query" '$q|@uri')
+  ${pkgs.xdg-utils}/bin/xdg-open "$base$encoded"
 ''
