@@ -1,14 +1,15 @@
 {
   pkgs,
+  lib,
   username,
   ...
 }:
 
+# Declarative-ish Flatpak management. Runs as a oneshot after the network is
+# up (not as an activation script), so `build-os` and offline boots no longer
+# block on Flathub.
 let
-  # We point directly to 'gnugrep' instead of 'grep'
-  grep = pkgs.gnugrep;
-
-  # 1. Declare the Flatpaks you *want* on your system
+  # Flathub apps to keep installed.
   desiredFlatpaks = [
     "com.valvesoftware.Steam"
     "com.github.tchx84.Flatseal"
@@ -19,73 +20,93 @@ let
     "org.kde.kdenlive"
   ];
 
-  # Flatpak distributed as a GitHub release bundle, not on Flathub
-  amethystId = "io.github.Amethyst.ModManager";
-  amethystVersion = "2.6.3";
-  amethystUrl = "https://github.com/ChrisDKN/Amethyst-Mod-Manager/releases/download/v${amethystVersion}/AmethystModManager.flatpak";
-
-  # Apps the cleanup sweep must NOT remove (Flathub apps + the bundle app)
-  # ArtCraft Launcher: also a GitHub release bundle (storytold/craft-launcher)
-  artcraftId = "ai.storyteller.artcraft-launcher";
-  artcraftVersion = "0.20.7";
-  artcraftUrl = "https://github.com/storytold/craft-launcher/releases/download/v${artcraftVersion}/artcraft-launcher-${artcraftVersion}-linux-x86_64.flatpak";
-
-  protectedFlatpaks = desiredFlatpaks ++ [
-    amethystId
-    artcraftId
+  # Apps shipped as GitHub release bundles rather than through Flathub. They are
+  # installed once if missing; afterwards `flatpak update` tracks their origin.
+  bundles = [
+    {
+      id = "io.github.Amethyst.ModManager";
+      version = "2.6.3";
+      url = "https://github.com/ChrisDKN/Amethyst-Mod-Manager/releases/download/v2.6.3/AmethystModManager.flatpak";
+    }
+    {
+      id = "ai.storyteller.artcraft-launcher";
+      version = "0.20.7";
+      url = "https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-linux-x86_64.flatpak";
+    }
   ];
-in
-{
-  services = {
-    flatpak.enable = true;
-  };
-  environment.systemPackages = [ pkgs.flatpak-builder ];
-  system.activationScripts.flatpakManagement = {
+
+  # Everything the cleanup step must leave alone.
+  protectedFlatpaks = desiredFlatpaks ++ map (b: b.id) bundles;
+
+  amethystId = (builtins.head bundles).id;
+
+  manageScript = pkgs.writeShellApplication {
+    name = "flatpak-managed";
+    runtimeInputs = with pkgs; [
+      flatpak
+      curl
+      coreutils
+    ];
     text = ''
-      ${pkgs.flatpak}/bin/flatpak remote-add --if-not-exists flathub \
-        https://flathub.org/repo/flathub.flatpakrepo
+      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-      installedFlatpaks=$(${pkgs.flatpak}/bin/flatpak list --app --columns=application)
+      protected=(${lib.escapeShellArgs protectedFlatpaks})
+      is_protected() {
+        local p
+        for p in "''${protected[@]}"; do [ "$p" = "$1" ] && return 0; done
+        return 1
+      }
 
-      # Remove anything not in the protected list
-      for installed in $installedFlatpaks; do
-        if ! echo ${toString protectedFlatpaks} | ${grep}/bin/grep -q $installed; then
-          echo "Removing $installed because it's not in the protected list."
-          ${pkgs.flatpak}/bin/flatpak uninstall -y --noninteractive $installed
+      # Remove anything not on the protected list.
+      while read -r installed; do
+        [ -n "$installed" ] || continue
+        if ! is_protected "$installed"; then
+          echo "Removing $installed: not in the protected list."
+          flatpak uninstall -y --noninteractive "$installed"
         fi
-      done
+      done < <(flatpak list --app --columns=application)
 
-      # Install the Flathub apps
-      for app in ${toString desiredFlatpaks}; do
+      # Install the Flathub apps.
+      for app in ${lib.escapeShellArgs desiredFlatpaks}; do
         echo "Ensuring $app is installed."
-        ${pkgs.flatpak}/bin/flatpak install -y flathub $app
+        flatpak install -y --noninteractive flathub "$app"
       done
 
-      # Bootstrap Amethyst from its GitHub release bundle only if it's missing.
-      # The bundle registers the modmanager-origin remote, so later upgrades
-      # come from the `flatpak update -y` below.
-      if ! ${pkgs.flatpak}/bin/flatpak info ${amethystId} >/dev/null 2>&1; then
-        echo "Installing Amethyst Mod Manager ${amethystVersion}."
-        ${pkgs.curl}/bin/curl -L -o /tmp/amethyst.flatpak "${amethystUrl}"
-        ${pkgs.flatpak}/bin/flatpak install -y --bundle /tmp/amethyst.flatpak
-        rm -f /tmp/amethyst.flatpak
-      fi
+      # Bootstrap bundle apps that are missing. A private temp dir instead of
+      # fixed names under /tmp.
+      tmp=$(mktemp -d)
+      trap 'rm -rf "$tmp"' EXIT
+      ${lib.concatMapStringsSep "\n" (b: ''
+        if ! flatpak info ${b.id} >/dev/null 2>&1; then
+          echo "Installing ${b.id} ${b.version}."
+          curl -fL -o "$tmp/bundle.flatpak" ${lib.escapeShellArg b.url}
+          flatpak install -y --noninteractive --bundle "$tmp/bundle.flatpak"
+        fi
+      '') bundles}
 
-      # Grant Amethyst access to the game library and Steam's flatpak data
-      ${pkgs.flatpak}/bin/flatpak override ${amethystId} \
+      # Amethyst needs the game library and Steam's flatpak data.
+      flatpak override ${amethystId} \
         --filesystem=/mnt/game_disc \
         --filesystem=/home/${username}/.var/app/com.valvesoftware.Steam
 
-      # Bootstrap ArtCraft Launcher from its GitHub release bundle if missing.
-      # Its runtime (org.freedesktop.Platform) is pulled from Flathub.
-      if ! ${pkgs.flatpak}/bin/flatpak info ${artcraftId} >/dev/null 2>&1; then
-        echo "Installing ArtCraft Launcher ${artcraftVersion}."
-        ${pkgs.curl}/bin/curl -fL -o /tmp/artcraft-launcher.flatpak "${artcraftUrl}"
-        ${pkgs.flatpak}/bin/flatpak install -y --bundle /tmp/artcraft-launcher.flatpak
-        rm -f /tmp/artcraft-launcher.flatpak
-      fi
-
-      ${pkgs.flatpak}/bin/flatpak update -y
+      flatpak update -y --noninteractive
     '';
+  };
+in
+{
+  services.flatpak.enable = true;
+  environment.systemPackages = [ pkgs.flatpak-builder ];
+
+  systemd.services.flatpak-managed = {
+    description = "Install, prune and update the declared Flatpaks";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe manageScript;
+      # Flathub can be slow; don't let a stuck download hang the unit forever.
+      TimeoutStartSec = "30min";
+    };
   };
 }
