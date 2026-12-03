@@ -11,11 +11,9 @@
 
   environment.systemPackages = with pkgs; [
     rustup # The official installer and version manager for the Rust programming language toolchain.
-    cargo
-    rustc
     gcc
     nodejs_22
-    nodePackages.pnpm
+    pnpm
     prisma-engines
     openssl
     inputs.openclaude-flake.packages.${pkgs.stdenv.hostPlatform.system}.default

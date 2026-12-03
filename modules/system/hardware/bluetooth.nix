@@ -21,18 +21,6 @@
     blueman.enable = true;
   };
 
-  # Disable runtime power management on the BT adapter to prevent mid-drag disconnects
-  systemd.services.bt-disable-autosuspend = {
-    description = "Disable autosuspend on Bluetooth USB adapter";
-    after = [ "bluetooth.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.bash}/bin/bash -c 'for dev in /sys/bus/usb/devices/*/; do if [ -f \"$dev/idVendor\" ] && [ \"$(cat $dev/idVendor)\" = \"2357\" ] && [ \"$(cat $dev/idProduct)\" = \"0604\" ]; then echo on > \"$dev/power/control\"; echo -1 > \"$dev/power/autosuspend_delay_ms\"; fi; done'";
-    };
-  };
-
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;

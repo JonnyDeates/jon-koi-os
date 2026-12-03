@@ -92,15 +92,12 @@ with lib;
                      sensitivity = 0 # -1.0 - 1.0, 0 means no modification.
                      accel_profile = flat
                    }
-                   windowrule = noborder, title:wofi
-                   windowrule = center, title:wofi
                    windowrule = center, title:steam
                    windowrule = float, title:nm-connection-editor
                    windowrule = float, title:blueman-manager
                    windowrule = float, title:swayimg
                    windowrule = float, title:vlc
                    windowrule = float, title:pavucontrol
-                   windowrule = float, title:swayimg
                    windowrule = float, title:nwg-look
                    windowrule = float, title:^(lot-map)$
                    windowrule = size 520 500, title:^(lot-map)$
@@ -154,10 +151,6 @@ with lib;
                           new_optimizations = on
                           ignore_opacity = off
                       }
-                   }
-                   plugin {
-                     hyprtrails {
-                     }
                    }
                    dwindle {
                      pseudotile = true
@@ -239,8 +232,6 @@ with lib;
                     bind = ,XF86AudioPause, exec, playerctl play-pause
                     bind = ,XF86AudioNext, exec, playerctl next
                     bind = ,XF86AudioPrev, exec, playerctl previous
-                    bind = ,XF86MonBrightnessDown,exec,brightnessctl set 5%-
-                    bind = ,XF86MonBrightnessUp,exec,brightnessctl set +5%
         ''
       ];
   };

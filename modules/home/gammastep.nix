@@ -126,8 +126,6 @@ in
 {
   home.packages = with pkgs; [
     gammastep
-    yad
-    libnotify
     gammaGui
   ];
 

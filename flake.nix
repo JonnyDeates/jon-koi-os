@@ -6,7 +6,6 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager/release-25.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    affinity-nix.url = "github:mrshmllow/affinity-nix";
     openclaude-flake.url = "github:JonnyDeates/openclaude-flake";
     space-wallpaper.url = "github:JonnyDeates/nix-space-wallpaper";
     space-wallpaper.inputs.nixpkgs.follows = "nixpkgs";
@@ -17,7 +16,6 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
-      affinity-nix,
       ...
     }@inputs:
     let
@@ -53,7 +51,6 @@
           modules = [
             {
               nixpkgs.overlays = [
-                affinity-nix.overlays.default
                 (import ./overlays/bettercrewlink.nix)
                 unstable-overlay
               ];

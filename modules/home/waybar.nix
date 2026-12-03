@@ -38,7 +38,6 @@ with lib;
     systemd.enable = true;
     settings = [
       {
-        # ... (Your existing config kept same until modules-left) ...
         layer = "top";
         position = "top";
         modules-center = [ "hyprland/workspaces" ];
@@ -54,7 +53,6 @@ with lib;
           "custom/system_settings"
           "custom/hyprbindings"
           "custom/exit"
-          "battery"
           "tray"
           "clock"
         ];
@@ -90,23 +88,6 @@ with lib;
           interval = 5;
           format = " {usage:2}%";
           tooltip = true;
-        };
-        "disk" = {
-          format = " {free}";
-          tooltip = true;
-        };
-        "network" = {
-          format-icons = [
-            "󰤯"
-            "󰤟"
-            "󰤢"
-            "󰤥"
-            "󰤨"
-          ];
-          format-ethernet = " {bandwidthDownOctets}";
-          format-wifi = "{icon} {signalStrength}%";
-          format-disconnected = "󰤮";
-          tooltip = false;
         };
         "tray" = {
           spacing = 12;
@@ -166,29 +147,6 @@ with lib;
           format = "{}";
           tooltip = true;
         };
-        "battery" = {
-          states = {
-            warning = 30;
-            critical = 15;
-          };
-          format = "{icon} {capacity}%";
-          format-charging = "󰂄 {capacity}%";
-          format-plugged = "󱘖 {capacity}%";
-          format-icons = [
-            "󰁺"
-            "󰁻"
-            "󰁼"
-            "󰁽"
-            "󰁾"
-            "󰁿"
-            "󰂀"
-            "󰂁"
-            "󰂂"
-            "󰁹"
-          ];
-          on-click = "";
-          tooltip = false;
-        };
       }
     ];
     style = concatStrings [
@@ -246,9 +204,6 @@ with lib;
                             color: #555555;
                         }
 
-                #custom-gamma_toggle.inactive {
-                    color: #555555;
-                }
         tooltip {
           background: black;
           border: 1px solid ${koiColor};
@@ -275,7 +230,7 @@ with lib;
           padding: 0px 12px;
           border-radius: 0px 0px 16px 0px;
         }
-        #custom-system_settings, #custom-hyprbindings, #network, #battery,
+        #custom-system_settings, #custom-hyprbindings,
         #tray, #custom-exit {
           font-weight: bold;
           color: ${textColor};

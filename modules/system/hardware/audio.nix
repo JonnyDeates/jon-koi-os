@@ -8,10 +8,6 @@
     playerctl
     # A volume control application (“PulseAudio Volume Control”) that provides fine‑grained control over your audio streams and devices.
     pavucontrol
-    # A modern multimedia server that handles audio and video streams, increasingly used as a replacement for PulseAudio and JACK.
-    pipewire
-    # A session and policy manager for PipeWire that handles the configuration and routing of multimedia streams.
-    wireplumber
     # Text‑to‑speech synthesizer with multi‑language support.
     espeak-ng
     # A voice synthesis system that provides higher‑quality voices.

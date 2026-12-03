@@ -44,9 +44,7 @@
       var verb = action.lookup("verb");
       var blockedUnits = {
         "shutdown-timer.timer": true,
-        "shutdown-check.service": true,
-        "steam-blocker.timer": true,
-        "steam-blocker.service": true
+        "shutdown-check.service": true
       };
       var blockedVerbs = { "stop": true, "disable": true };
       if (blockedUnits[unit] && blockedVerbs[verb]) {
@@ -61,16 +59,10 @@
       /run/current-system/sw/bin/systemctl stop shutdown-timer.timer, \
       /run/current-system/sw/bin/systemctl stop shutdown-check, \
       /run/current-system/sw/bin/systemctl stop shutdown-check.service, \
-      /run/current-system/sw/bin/systemctl stop steam-blocker, \
-      /run/current-system/sw/bin/systemctl stop steam-blocker.timer, \
-      /run/current-system/sw/bin/systemctl stop steam-blocker.service, \
       /run/current-system/sw/bin/systemctl disable shutdown-timer, \
       /run/current-system/sw/bin/systemctl disable shutdown-timer.timer, \
       /run/current-system/sw/bin/systemctl disable shutdown-check, \
-      /run/current-system/sw/bin/systemctl disable shutdown-check.service, \
-      /run/current-system/sw/bin/systemctl disable steam-blocker, \
-      /run/current-system/sw/bin/systemctl disable steam-blocker.timer, \
-      /run/current-system/sw/bin/systemctl disable steam-blocker.service
+      /run/current-system/sw/bin/systemctl disable shutdown-check.service
     # Block `sudo shutdown` with any arguments — closes the `sudo shutdown -c`
     # escape. Normal shutdown/poweroff doesn't need sudo, and the postpone
     # helper calls shutdown directly as root, so neither is affected.

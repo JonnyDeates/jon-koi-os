@@ -30,7 +30,6 @@
         "title",
         "mpris",
         "volume",
-        "backlight",
         "dnd",
         "notifications"
       ],
@@ -53,10 +52,7 @@
         },
         "volume": {
           "label": "󰕾"
-        },
-        "backlight": {
-          "label": "󰃟"
-        },
+        }
       }
     }
   '';
@@ -299,14 +295,6 @@
       padding: 4px 8px 8px;
       margin: 0 8px 8px;
       border-radius: 5px;
-    }
-    .widget-backlight {
-      background: #2a273f;
-      padding: 5px;
-      margin: 10px 10px 5px 10px;
-      border-radius: 5px;
-      font-size: x-large;
-      color: #e0def4
     }
   '';
 }

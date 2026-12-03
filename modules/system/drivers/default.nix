@@ -1,8 +1,4 @@
 {
-  imports = [
-    ./amd-drivers.nix
-    ./nvidia-drivers.nix
-    ./nvidia-prime-drivers.nix
-    ./intel-drivers.nix
-  ];
+  # This machine is AMD-only; the Intel/NVIDIA/PRIME starter modules were removed.
+  imports = [ ./amd-drivers.nix ];
 }

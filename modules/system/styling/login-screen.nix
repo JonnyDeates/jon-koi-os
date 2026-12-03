@@ -6,7 +6,6 @@
   # SDDM runs its greeter on Wayland (below), so no X11 setupCommands/xrandr apply.
   # The theme's Qt dependencies belong in sddm.extraPackages, not systemPackages.
   services = {
-    xserver.enable = true;
 
     displayManager = {
       sddm = {
