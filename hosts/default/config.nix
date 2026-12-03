@@ -66,6 +66,13 @@
     deskthing.enable = true;
   };
 
+  # Nightly shutdown, stand breaks, rebuild guard (modules/system/discipline).
+  discipline = {
+    enable = true;
+    pauseUntil = null; # e.g. "2026-12-24 12:00" for away mode
+    steamBlocker.enable = false;
+  };
+
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
   # on your system were taken. It‘s perfectly fine and recommended to leave

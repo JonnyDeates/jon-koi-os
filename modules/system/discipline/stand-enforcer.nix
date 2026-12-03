@@ -1,42 +1,40 @@
+# Quarter-hourly 50% chance (at most once an hour, 09:00–17:59) of raising the
+# standing desk for 15 minutes through its ESPHome controller. Runs as root so
+# the desk key (LoadCredential) is never readable by the user.
 {
+  config,
+  lib,
   pkgs,
-  username,
-  hostVars,
   ...
 }:
-
 let
-  pause = import ./pause.nix { inherit pkgs; };
-  pythonWithDeps = pkgs.python312.withPackages (ps: [ ps.aioesphomeapi ]);
+  cfg = config.discipline;
+  scfg = cfg.standEnforcer;
+  dlib = import ./lib.nix {
+    inherit lib pkgs cfg;
+    uid = config.users.users.${cfg.user}.uid;
+  };
+  python = pkgs.python312.withPackages (ps: [ ps.aioesphomeapi ]);
 
-  # The ESPHome noise key lives in a root-only file and is handed to the
-  # service through systemd's LoadCredential= (see serviceConfig below).
-  pskFile = "/var/lib/secrets/esphome-psk";
-
-  deskControlScript = pkgs.writeScript "desk-control" ''
-    #!${pythonWithDeps}/bin/python3
+  deskControl = pkgs.writeScript "desk-control" ''
+    #!${python}/bin/python3
     import os
     import sys
     import asyncio
     from pathlib import Path
     import aioesphomeapi
 
-    ESP32_HOST = "${hostVars.esp32.host}"
-    ESP32_PORT = ${toString hostVars.esp32.port}
-    NOISE_PSK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "esphome-psk").read_text().strip()
-
-    BUTTONS = {
-        "sit": 577793763,
-        "stand": 1214700371,
-    }
+    HOST = "${scfg.host}"
+    PORT = ${toString scfg.port}
+    PSK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "esphome-psk").read_text().strip()
+    BUTTONS = ${builtins.toJSON scfg.buttons}
 
     async def main():
         action = sys.argv[1] if len(sys.argv) > 1 else None
         if action not in BUTTONS:
-            print(f"Usage: desk-control [sit|stand]", file=sys.stderr)
+            print("Usage: desk-control [sit|stand]", file=sys.stderr)
             sys.exit(1)
-
-        cli = aioesphomeapi.APIClient(ESP32_HOST, ESP32_PORT, password="", noise_psk=NOISE_PSK)
+        cli = aioesphomeapi.APIClient(HOST, PORT, password="", noise_psk=PSK)
         try:
             await cli.connect(login=True)
             result = cli.button_command(BUTTONS[action])
@@ -52,86 +50,66 @@ let
     asyncio.run(main())
   '';
 
-  standEnforcerScript = pkgs.writeShellScript "stand-enforcer" ''
-    LOCK_FILE="/tmp/stand-enforcer.lock"
-    LOG_TAG="stand-enforcer"
+  enforcer = pkgs.writeShellApplication {
+    name = "discipline-stand-enforcer";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.util-linux
+      dlib.notify
+      dlib.paused
+    ];
+    text = ''
+      log() { echo "[stand-enforcer] $(date '+%F %T') $*"; }
 
-    log() {
-      echo "[$LOG_TAG] $(date '+%Y-%m-%d %H:%M:%S') $1"
-    }
+      if discipline-paused; then
+        log "Discipline paused. Skipping."
+        exit 0
+      fi
 
-    if ${pause.check}; then
-      log "Discipline paused until ${pause.until}. Skipping."
-      exit 0
-    fi
+      # Re-entrancy guard (STATE_DIRECTORY comes from systemd's StateDirectory=)
+      exec 200>"$STATE_DIRECTORY/.lock"
+      if ! flock -n 200; then
+        log "Another instance is already running. Exiting."
+        exit 0
+      fi
 
-    # Re-entrancy guard
-    exec 200>"$LOCK_FILE"
-    if ! ${pkgs.util-linux}/bin/flock -n 200; then
-      log "Another instance is already running. Exiting."
-      exit 0
-    fi
+      ROLL=$((RANDOM % 2))
+      if [ "$ROLL" -ne 0 ]; then
+        log "Roll was $ROLL (not 0). Skipping."
+        exit 0
+      fi
 
-    # 50% probability gate (RANDOM % 2 == 0)
-    ROLL=$(( RANDOM % 2 ))
-    if [ "$ROLL" -ne 0 ]; then
-      log "Roll was $ROLL (not 0). Skipping stand enforcement."
-      exit 0
-    fi
+      STAMP=$(date +%Y-%m-%d-%H)
+      if [ "$(cat "$STATE_DIRECTORY/last-hour" 2>/dev/null || true)" = "$STAMP" ]; then
+        log "Already ran this hour ($STAMP). Skipping."
+        exit 0
+      fi
+      printf '%s\n' "$STAMP" > "$STATE_DIRECTORY/last-hour"
 
-    # Once-per-hour guard: skip if already ran this hour
-    HOUR_STAMP=$(date +%Y-%m-%d-%H)
-    STATE_FILE="/tmp/stand-enforcer-''${HOUR_STAMP}"
-    if [ -f "$STATE_FILE" ]; then
-      log "Already ran this hour ($HOUR_STAMP). Skipping."
-      exit 0
-    fi
-    touch "$STATE_FILE"
-
-    log "Roll was 0. STAND TIME!"
-
-    # Notification
-    ${pkgs.libnotify}/bin/notify-send -u normal -a "Stand Enforcer" \
-      "Standing break - 15 minutes"
-
-    # Raise desk via ESP32
-    log "Sending STAND command to desk via ESP32..."
-    ${deskControlScript} stand || log "WARNING: Failed to send stand command"
-
-    # Wait 15 minutes
-    sleep 900
-
-    # Lower desk via ESP32
-    log "Sending SIT command to desk via ESP32..."
-    ${deskControlScript} sit || log "WARNING: Failed to send sit command"
-
-    ${pkgs.libnotify}/bin/notify-send -u normal -a "Stand Enforcer" \
-      "Standing break complete"
-
-    log "Stand enforcement complete."
-  '';
+      log "Roll was 0. STAND TIME!"
+      discipline-notify normal "Stand Enforcer" "Standing break - 15 minutes" || true
+      ${deskControl} stand || log "WARNING: failed to send stand command"
+      sleep 900
+      ${deskControl} sit || log "WARNING: failed to send sit command"
+      discipline-notify normal "Stand Enforcer" "Standing break complete" || true
+      log "Stand enforcement complete."
+    '';
+  };
 in
 {
-  config = {
+  config = lib.mkIf (cfg.enable && scfg.enable) {
     systemd.services.stand-enforcer = {
       description = "Random standing desk enforcement (50% chance, max once per hour, 9AM-5PM)";
-      # Stay quiet until the secret has been provisioned on this machine.
-      unitConfig.ConditionPathExists = pskFile;
+      # Silent until the key has been provisioned on this machine.
+      unitConfig.ConditionPathExists = scfg.pskFile;
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = false;
-        User = "${username}";
-        LoadCredential = [ "esphome-psk:${pskFile}" ];
-        Environment = [
-          "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
-          "WAYLAND_DISPLAY=wayland-1"
-          "XDG_RUNTIME_DIR=/run/user/1000"
-        ];
-        ExecStart = "${standEnforcerScript}";
+        ExecStart = lib.getExe enforcer;
+        LoadCredential = [ "esphome-psk:${scfg.pskFile}" ];
+        StateDirectory = "discipline/stand-enforcer";
         TimeoutStartSec = "1200";
       };
     };
-
     systemd.timers.stand-enforcer = {
       description = "Quarter-hourly trigger for standing desk enforcement (9AM-5PM)";
       wantedBy = [ "timers.target" ];

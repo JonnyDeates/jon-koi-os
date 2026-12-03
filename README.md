@@ -67,10 +67,15 @@ sits at SDDM until someone logs in locally, so only SSH works until then.
 
 ## Discipline
 
-`modules/system/discipline/` enforces a nightly shutdown (22:00 Sun–Wed, 00:00 Thu–Sat, postponable once to 01:00) and
-standing breaks. The units refuse manual stops, polkit and sudo block disabling them, and
-`nixos-rebuild` is shadowed by a guard that refuses to rebuild inside the shutdown window.
-`discipline-window-check --status` shows where you are. The oneshot services are marked
-`restartIfChanged = false` so a rebuild never triggers them.
+`modules/system/discipline/` enforces a nightly shutdown (22:00 Sun–Wed, 00:00 Thu–Sat,
+postponable once to 01:00 with `shutdown-postpone`), standing breaks, and optionally a weekday
+game blocker. Everything is configured under `discipline.*` in `hosts/default/config.nix`; the
+schedule is defined once (`discipline.schedule`) and `lib.nix` generates the timers and a shell
+library every script sources, including `discipline-window-check --status/--schedule/--tonight`
+and the text in `system-settings`.
 
-`steam-blocker.nix` is kept there but not imported.
+The check and guard run as root and keep their state in `/var/lib/discipline` (the postpone is
+recorded as the night's date, so it can't be extended or forged by the user). Notifications
+reach the desktop through `discipline-notify`. Units refuse manual stops, polkit and sudo
+refuse stop/disable, and `nixos-rebuild` is shadowed by a guard that refuses to rebuild inside
+the window. Away mode is `discipline.pauseUntil`, which needs a rebuild outside the window.

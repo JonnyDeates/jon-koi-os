@@ -63,7 +63,6 @@
     pciutils # A set of utilities (like lspci) that provide information about PCI buses and devices on your system.
     lshw # A tool that displays detailed information about your hardware configuration.
     pkg-config # A helper tool used when compiling applications; it retrieves metadata about installed libraries (such as compiler and linker flags).
-    nh # Nixos helper
     nixfmt-rfc-style # A formatter for Nix expressions that reformats code according to RFC style guidelines.
     nixd # Nix language server (used by Zed/VSCode Nix extensions for completion, diagnostics, go-to-def).
     ffmpeg # A comprehensive multimedia framework for recording, converting, and streaming audio and video.

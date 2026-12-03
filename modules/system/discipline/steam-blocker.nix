@@ -1,86 +1,69 @@
+# Kills game launchers during weekday work hours (Mon–Thu 06:00–17:00,
+# Fri 06:00–13:00; the hours live in steam_blocked_now in lib.nix).
+# Off by default: discipline.steamBlocker.enable.
 {
   config,
-  pkgs,
   lib,
-  username,
+  pkgs,
   ...
 }:
-
 let
-  gameBlockScript = pkgs.writeShellScript "steam-blocker" ''
-    DAY=$(date +%u)   # 1=Mon..5=Fri, 6=Sat, 7=Sun
-    HOUR=$(date +%-H)
-
-    # Mon-Thu: 06:00-16:59. Fri: 06:00-12:59.
-    if { [ "$DAY" -le 4 ] && [ "$HOUR" -ge 6 ] && [ "$HOUR" -lt 17 ]; } || \
-       { [ "$DAY" -eq 5 ] && [ "$HOUR" -ge 6 ] && [ "$HOUR" -lt 13 ]; }; then
-      # Steam (flatpak + native)
-      ${pkgs.flatpak}/bin/flatpak kill com.valvesoftware.Steam 2>/dev/null || true
-      ${pkgs.procps}/bin/pkill -f "steamwebhelper" 2>/dev/null || true
-      ${pkgs.procps}/bin/pkill -f "/steam" 2>/dev/null || true
-
-      # r2modman (Electron; -f catches renderer/child processes)
-      ${pkgs.procps}/bin/pkill -fi "r2modman" 2>/dev/null || true
-
-      # Prism Launcher (matches both `prismlauncher` and `PrismLauncher`)
-      ${pkgs.procps}/bin/pkill -fi "prismlauncher" 2>/dev/null || true
-
-      # Minecraft — target the Java main class + Prism's launcher class
-      # so we don't nuke unrelated Java processes.
-      ${pkgs.procps}/bin/pkill -f "net.minecraft" 2>/dev/null || true
-      ${pkgs.procps}/bin/pkill -f "minecraft.launcher" 2>/dev/null || true
-    fi
-  '';
+  cfg = config.discipline;
+  dlib = import ./lib.nix {
+    inherit lib pkgs cfg;
+    uid = config.users.users.${cfg.user}.uid;
+  };
+  blocker = pkgs.writeShellApplication {
+    name = "discipline-steam-blocker";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.flatpak
+      pkgs.procps
+    ];
+    excludeShellChecks = [ "SC1091" ];
+    text = ''
+      # shellcheck source=/dev/null
+      source ${dlib.scheduleSh}
+      steam_blocked_now || exit 0
+      flatpak kill com.valvesoftware.Steam 2>/dev/null || true
+      pkill -f "steamwebhelper" 2>/dev/null || true
+      pkill -f "/steam" 2>/dev/null || true
+      pkill -fi "r2modman" 2>/dev/null || true
+      pkill -fi "prismlauncher" 2>/dev/null || true
+      # Minecraft: target its main classes so unrelated Java processes survive
+      pkill -f "net.minecraft" 2>/dev/null || true
+      pkill -f "minecraft.launcher" 2>/dev/null || true
+    '';
+  };
+  unit = description: {
+    inherit description;
+    unitConfig.RefuseManualStop = true;
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe blocker;
+    };
+  };
+  timer = description: onCalendar: unitName: {
+    inherit description;
+    wantedBy = [ "timers.target" ];
+    unitConfig.RefuseManualStop = true;
+    timerConfig = {
+      OnCalendar = onCalendar;
+      Persistent = false;
+      Unit = unitName;
+    };
+  };
 in
 {
-  config = {
-    systemd.services.steam-blocker = {
-      description = "Kill Steam and other game launchers during weekday work hours";
-      # Layer 1: refuse `systemctl stop steam-blocker.service`.
-      unitConfig.RefuseManualStop = true;
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = false;
-        ExecStart = "${gameBlockScript}";
-      };
-    };
-
-    systemd.timers.steam-blocker = {
-      description = "Enforce game blocker Mon-Thu 6AM-5PM, Fri 6AM-1PM (every 5 min)";
-      wantedBy = [ "timers.target" ];
-      # Layer 1: refuse `systemctl stop steam-blocker.timer`.
-      unitConfig.RefuseManualStop = true;
-      timerConfig = {
-        OnCalendar = "*-*-* 06..16:00/5:00";
-        Persistent = false;
-        Unit = "steam-blocker.service";
-      };
-    };
-
-    # Layer 2: independent watchdog. Fires every minute during the
-    # enforcement window and runs the same kill script. If the primary
-    # timer is masked, this still culls launched games within 60s.
-    # To defeat: user must mask BOTH timers — two separate commands
-    # against RefuseManualStop units.
-    systemd.services.steam-guard = {
-      description = "Watchdog: kill game launchers if primary blocker was defeated";
-      unitConfig.RefuseManualStop = true;
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = false;
-        ExecStart = "${gameBlockScript}";
-      };
-    };
-
-    systemd.timers.steam-guard = {
-      description = "Watchdog: run game blocker every minute during work hours (Mon-Thu 6AM-5PM, Fri 6AM-1PM)";
-      wantedBy = [ "timers.target" ];
-      unitConfig.RefuseManualStop = true;
-      timerConfig = {
-        OnCalendar = "*-*-* 06..16:*:00";
-        Persistent = false;
-        Unit = "steam-guard.service";
-      };
-    };
+  config = lib.mkIf (cfg.enable && cfg.steamBlocker.enable) {
+    systemd.services.steam-blocker = unit "Kill game launchers during weekday work hours";
+    systemd.timers.steam-blocker =
+      timer "Game blocker, every 5 min during work hours" "*-*-* 06..16:00/5:00"
+        "steam-blocker.service";
+    # Watchdog: still culls launched games within a minute if the main timer is masked.
+    systemd.services.steam-guard = unit "Watchdog: kill game launchers if the main blocker was defeated";
+    systemd.timers.steam-guard =
+      timer "Game blocker watchdog, every minute during work hours" "*-*-* 06..16:*:00"
+        "steam-guard.service";
   };
 }
