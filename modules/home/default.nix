@@ -1,4 +1,7 @@
 {
+  # Shared colours/font for every home module (see palette.nix).
+  _module.args.palette = import ./palette.nix;
+
   imports = [
     ./files.nix
     ./theme.nix

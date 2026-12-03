@@ -1,4 +1,4 @@
-{ config, ... }:
+{ palette, ... }:
 
 {
   programs.wlogout = {
@@ -43,7 +43,7 @@
     ];
     style = ''
       * {
-        font-family: "JetBrainsMono NF", FontAwesome, sans-serif;
+        font-family: "${palette.font}", sans-serif;
       	background-image: none;
       	transition: 20ms;
       }
@@ -51,52 +51,52 @@
       	background-color: rgba(12, 12, 12, 0.1);
       }
       button {
-      	color: #e0def4;
+      	color: ${palette.text};
         font-size:20px;
         background-repeat: no-repeat;
       	background-position: center;
       	background-size: 25%;
       	border-style: solid;
       	background-color: rgba(12, 12, 12, 0.3);
-      	border: 3px solid #e0def4;
+      	border: 3px solid ${palette.text};
         box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
       }
       button:focus,
       button:active,
       button:hover {
-        color: #3e8fb0;
+        color: ${palette.pine};
         background-color: rgba(12, 12, 12, 0.5);
-        border: 3px solid #3e8fb0;
+        border: 3px solid ${palette.pine};
       }
       #logout {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/logout.png"));
+      	background-image: image(url("${./logout.png}"));
       }
       #suspend {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/suspend.png"));
+      	background-image: image(url("${./suspend.png}"));
       }
       #shutdown {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/shutdown.png"));
+      	background-image: image(url("${./shutdown.png}"));
       }
       #reboot {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/reboot.png"));
+      	background-image: image(url("${./reboot.png}"));
       }
       #lock {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/lock.png"));
+      	background-image: image(url("${./lock.png}"));
       }
       #hibernate {
       	margin: 10px;
       	border-radius: 20px;
-      	background-image: image(url("icons/hibernate.png"));
+      	background-image: image(url("${./hibernate.png}"));
       }
     '';
   };

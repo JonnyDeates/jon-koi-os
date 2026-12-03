@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  palette,
+  ...
+}:
 
 {
   programs = {
@@ -8,9 +13,9 @@
       extraConfig = {
         modi = "drun,filebrowser,run";
         show-icons = true;
-        icon-theme = "Papirus";
+        icon-theme = "Papirus-Dark";
         location = 0;
-        font = "JetBrainsMono Nerd Font Mono 12";
+        font = "${palette.font} ${toString palette.fontSize}";
         drun-display-format = "{icon} {name}";
         display-drun = " Apps";
         display-run = " Run";
@@ -22,15 +27,15 @@
         in
         {
           "*" = {
-            bg = mkLiteral "#000000";
-            bg-alt = mkLiteral "#f6c177";
-            foreground = mkLiteral "#2a273f";
-            selected = mkLiteral "#7bc9ff";
-            active = mkLiteral "#3e8fb0";
-            text-selected = mkLiteral "#000000";
-            text-color = mkLiteral "#ffffff";
-            border-color = mkLiteral "#56526e";
-            urgent = mkLiteral "#f6c177";
+            bg = mkLiteral palette.black;
+            bg-alt = mkLiteral palette.gold;
+            foreground = mkLiteral palette.surface;
+            selected = mkLiteral palette.koi;
+            active = mkLiteral palette.pine;
+            text-selected = mkLiteral palette.black;
+            text-color = mkLiteral palette.white;
+            border-color = mkLiteral palette.highlightMid;
+            urgent = mkLiteral palette.gold;
           };
           "window" = {
             width = mkLiteral "50%";
@@ -65,7 +70,7 @@
               "dummy"
               "mode-switcher"
             ];
-            background-image = mkLiteral ''url("~/Pictures/Wallpapers/jonkoios.png", width)'';
+            background-image = mkLiteral ''url("${../wallpapers/jonkoios.png}", width)'';
           };
           "entry" = {
             enabled = true;
@@ -184,7 +189,7 @@
           };
           "element-text" = {
             background-color = mkLiteral "transparent";
-            font = "JetBrainsMono Nerd Font Mono 12";
+            font = "${palette.font} ${toString palette.fontSize}";
             text-color = mkLiteral "inherit";
             cursor = mkLiteral "inherit";
             vertical-align = mkLiteral "0.5";

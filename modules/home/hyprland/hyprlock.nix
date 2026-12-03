@@ -1,6 +1,7 @@
 {
   config,
   hostVars,
+  palette,
   ...
 }:
 {
@@ -27,9 +28,9 @@
           monitor = hostVars.primaryMonitor;
           dots_center = true;
           fade_on_empty = false;
-          font_color = "rgb(202, 211, 245)";
-          inner_color = "rgb(91, 96, 120)";
-          outer_color = "rgb(0, 0, 0)";
+          font_color = palette.hypr palette.text;
+          inner_color = palette.hypr palette.highlightMid;
+          outer_color = palette.hypr palette.black;
           outline_thickness = 2;
           placeholder_text = "Enter Password";
           rounding = 16;
@@ -40,7 +41,7 @@
           monitor = hostVars.primaryMonitor;
           text = "$USER";
           font_size = "48";
-          color = "rgb(202, 211, 245)";
+          color = palette.hypr palette.text;
           valign = "center";
           halign = "center";
           position = "0, 0";
@@ -49,7 +50,7 @@
           monitor = hostVars.primaryMonitor;
           text = "$TIME";
           font_size = "72";
-          color = "rgb(202, 211, 245)";
+          color = palette.hypr palette.text;
           valign = "center";
           halign = "center";
           position = "0, 144";
@@ -58,7 +59,7 @@
           monitor = hostVars.primaryMonitor;
           text = "Failure Count: $ATTEMPTS";
           font_size = "12";
-          color = "rgba(204, 34, 34, 1.0)";
+          color = palette.hypr palette.love;
           valign = "bottom";
           halign = "right";
           position = "-20, 0";

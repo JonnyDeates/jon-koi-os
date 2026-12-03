@@ -1,4 +1,4 @@
-{ ... }:
+{ palette, ... }:
 
 # SwayNotificationCenter as a Home Manager service (unit: swaync.service).
 {
@@ -59,13 +59,13 @@
     };
     style = ''
       * {
-        font-family: JetBrainsMono Nerd Font Mono;
+        font-family: ${palette.font};
         font-weight: bold;
       }
       .control-center .notification-row:focus,
       .control-center .notification-row:hover {
         opacity: 0.9;
-        background: #232136
+        background: ${palette.base}
       }
       .notification-row {
         outline: none;
@@ -78,10 +78,10 @@
         margin: 0px;
       }
       .notification-content {
-        background: #232136;
+        background: ${palette.base};
         padding: 10px;
         border-radius: 5px;
-        border: 2px solid #c4a7e7;
+        border: 2px solid ${palette.iris};
         margin: 0;
       }
       .notification-default-action {
@@ -90,8 +90,8 @@
         border-radius: 5px;
       }
       .close-button {
-        background: #eb6f92;
-        color: #232136;
+        background: ${palette.love};
+        color: ${palette.base};
         text-shadow: none;
         padding: 0;
         border-radius: 5px;
@@ -100,19 +100,19 @@
       }
       .close-button:hover {
         box-shadow: none;
-        background: #c4a7e7;
+        background: ${palette.iris};
         transition: all .15s ease-in-out;
         border: none
       }
       .notification-action {
-        border: 2px solid #c4a7e7;
+        border: 2px solid ${palette.iris};
         border-top: none;
         border-radius: 5px;
       }
       .notification-default-action:hover,
       .notification-action:hover {
-        color: #3e8fb0;
-        background: #3e8fb0
+        color: ${palette.pine};
+        background: ${palette.pine}
       }
       .notification-default-action {
         border-radius: 5px;
@@ -124,54 +124,54 @@
       }
       .notification-action:first-child {
         border-bottom-left-radius: 10px;
-        background: #232136
+        background: ${palette.base}
       }
       .notification-action:last-child {
         border-bottom-right-radius: 10px;
-        background: #232136
+        background: ${palette.base}
       }
       .inline-reply {
         margin-top: 8px
       }
       .inline-reply-entry {
-        background: #232136;
-        color: #e0def4;
-        caret-color: #e0def4;
-        border: 1px solid #f6c177;
+        background: ${palette.base};
+        color: ${palette.text};
+        caret-color: ${palette.text};
+        border: 1px solid ${palette.gold};
         border-radius: 5px
       }
       .inline-reply-button {
         margin-left: 4px;
-        background: #232136;
-        border: 1px solid #f6c177;
+        background: ${palette.base};
+        border: 1px solid ${palette.gold};
         border-radius: 5px;
-        color: #e0def4
+        color: ${palette.text}
       }
       .inline-reply-button:disabled {
         background: initial;
-        color: #6e6a86;
+        color: ${palette.muted};
         border: 1px solid transparent
       }
       .inline-reply-button:hover {
-        background: #232136
+        background: ${palette.base}
       }
       .body-image {
         margin-top: 6px;
-        background-color: #e0def4;
+        background-color: ${palette.text};
         border-radius: 5px
       }
       .summary {
         font-size: 16px;
         font-weight: 700;
         background: transparent;
-        color: rgba(158, 206, 106, 1);
+        color: ${palette.green};
         text-shadow: none
       }
       .time {
         font-size: 16px;
         font-weight: 700;
         background: transparent;
-        color: #e0def4;
+        color: ${palette.text};
         text-shadow: none;
         margin-right: 18px
       }
@@ -179,12 +179,12 @@
         font-size: 15px;
         font-weight: 400;
         background: transparent;
-        color: #e0def4;
+        color: ${palette.text};
         text-shadow: none
       }
       .control-center {
-        background: #232136;
-        border: 2px solid #9ccfd8;
+        background: ${palette.base};
+        border: 2px solid ${palette.foam};
         border-radius: 5px;
       }
       .control-center-list {
@@ -200,8 +200,8 @@
         background: alpha(black, 0)
       }
       .widget-title {
-        color: #3e8fb0;
-        background: #232136;
+        color: ${palette.pine};
+        background: ${palette.base};
         padding: 5px 10px;
         margin: 10px 10px 5px 10px;
         font-size: 1.5rem;
@@ -209,39 +209,39 @@
       }
       .widget-title>button {
         font-size: 1rem;
-        color: #e0def4;
+        color: ${palette.text};
         text-shadow: none;
-        background: #232136;
+        background: ${palette.base};
         box-shadow: none;
         border-radius: 5px;
       }
       .widget-title>button:hover {
-        background: #eb6f92;
-        color: #232136;
+        background: ${palette.love};
+        color: ${palette.base};
       }
       .widget-dnd {
-        background: #232136;
+        background: ${palette.base};
         padding: 5px 10px;
         margin: 10px 10px 5px 10px;
         border-radius: 5px;
         font-size: large;
-        color: #3e8fb0;
+        color: ${palette.pine};
       }
       .widget-dnd>switch {
         border-radius: 5px;
-        /* border: 1px solid #3e8fb0; */
-        background: #3e8fb0;
+        /* border: 1px solid ${palette.pine}; */
+        background: ${palette.pine};
       }
       .widget-dnd>switch:checked {
-        background: #eb6f92;
-        border: 1px solid #eb6f92;
+        background: ${palette.love};
+        border: 1px solid ${palette.love};
       }
       .widget-dnd>switch slider {
-        background: #232136;
+        background: ${palette.base};
         border-radius: 5px
       }
       .widget-dnd>switch:checked slider {
-        background: #232136;
+        background: ${palette.base};
         border-radius: 5px
       }
       .widget-label {
@@ -249,10 +249,10 @@
       }
       .widget-label>label {
         font-size: 1rem;
-        color: #e0def4;
+        color: ${palette.text};
       }
       .widget-mpris {
-        color: #e0def4;
+        color: ${palette.text};
         padding: 5px 10px;
         margin: 10px 10px 5px 10px;
         border-radius: 5px;
@@ -280,19 +280,19 @@
         background: transparent
       }
       .widget-volume {
-        background: #2a273f;
+        background: ${palette.surface};
         padding: 5px;
         margin: 10px 10px 5px 10px;
         border-radius: 5px;
         font-size: x-large;
-        color: #e0def4;
+        color: ${palette.text};
       }
       .widget-volume>box>button {
-        background: #3e8fb0;
+        background: ${palette.pine};
         border: none
       }
       .per-app-volume {
-        background-color: #232136;
+        background-color: ${palette.base};
         padding: 4px 8px 8px;
         margin: 0 8px 8px;
         border-radius: 5px;

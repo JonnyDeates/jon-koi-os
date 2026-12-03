@@ -2,6 +2,7 @@
   pkgs,
   lib,
   hostVars,
+  palette,
   ...
 }:
 
@@ -40,7 +41,6 @@ with lib;
           env = XDG_SESSION_DESKTOP, Hyprland
           env = GDK_BACKEND, wayland, x11
           env = GTK_IM_MODULE=wayland
-          env = GTK_ICON_THEME=Papirus-Dark
           env = CLUTTER_BACKEND, wayland
           env = QT_QPA_PLATFORM=wayland;xcb
           env = QT_WAYLAND_DISABLE_WINDOWDECORATION, 1
@@ -53,9 +53,6 @@ with lib;
           env = HCC_AMDGPU_TARGET, gfx1100
           env = CUDA_VISIBLE_DEVICES, 1
           env = HSA_ENABLE_SDMA, 0
-          env = HYPRCURSOR_THEME,Bibata-Modern-Ice
-          env = HYPRCURSOR_SIZE,64
-          env = XCURSOR_SIZE,64
           monitor=,preferred,auto,1
           ${extraMonitorSettings}
 
@@ -65,8 +62,8 @@ with lib;
                      border_size = 2
                      layout = dwindle
                      resize_on_border = true
-                     col.active_border = rgb(eb6f92) rgb(9ccfd8) 45deg
-                     col.inactive_border = rgb(2a273f)
+                     col.active_border = ${palette.hypr palette.love} ${palette.hypr palette.foam} 45deg
+                     col.inactive_border = ${palette.hypr palette.surface}
                    }
                    input {
                      kb_layout = us

@@ -2,12 +2,13 @@
   pkgs,
   lib,
   hostVars,
+  palette,
   ...
 }:
 
 let
   betterTransition = "all 0.3s cubic-bezier(.55,-0.68,.48,1.682)";
-  koiColor = "#7bc9ff";
+  koiColor = palette.koi;
   textColor = "black";
 
   # A lightweight script just for the icon/tooltip in Waybar
@@ -151,7 +152,7 @@ with lib;
     style = concatStrings [
       ''
         * {
-          font-family: JetBrainsMono Nerd Font Mono;
+          font-family: ${palette.font};
           font-size: 16px;
           border-radius: 0px;
           border: none;
@@ -200,7 +201,7 @@ with lib;
                             color: ${textColor};
                         }
                         #custom-gamma_toggle.inactive {
-                            color: #555555;
+                            color: ${palette.muted};
                         }
 
         tooltip {

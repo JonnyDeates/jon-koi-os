@@ -16,7 +16,8 @@
 
   # Configure Cursor Theme
   home.pointerCursor = {
-    gtk.enable = false;
+    gtk.enable = true;
+    hyprcursor.enable = true;
     x11.enable = false;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Ice";
