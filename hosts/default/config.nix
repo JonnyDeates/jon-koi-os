@@ -17,12 +17,16 @@
     extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
     kernelParams = [
       "mem_sleep_default=deep" # Explicitly use deep sleep
-      "resume=UUID=a56d2645-af86-4b76-9a7e-1d6b45464c3e" # The UUID of the filesystem containing the swapfile
-      "resume_offset=81305600" # The offset from filefrag (first physical_offset)
+      "resume_offset=81305600" # swapfile offset: first physical_offset of `filefrag -v /swap/swapfile`
       "usbcore.autosuspend=-1"
       "amdgpu.gpu_recovery=1" # Enable GPU recovery on reset instead of full crash
       "amdgpu.runpm=0" # Disable GPU runtime power management (prevents RDNA3 power state reset crashes)
     ];
+    # Hibernation into /swap/swapfile. The initrd waits for this device and
+    # writes it to /sys/power/resume; a bare resume=UUID= kernel parameter was
+    # never resolved (the NVMe isn't up yet when the kernel parses it), so
+    # hibernate failed with "resume= is not populated".
+    resumeDevice = "/dev/disk/by-uuid/a56d2645-af86-4b76-9a7e-1d6b45464c3e";
     # Bootloader.
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;

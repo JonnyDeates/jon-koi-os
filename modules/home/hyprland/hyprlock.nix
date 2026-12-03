@@ -1,9 +1,84 @@
 {
   config,
+  lib,
   hostVars,
   palette,
   ...
 }:
+let
+  # Clickable power buttons along the bottom of the primary monitor. hyprlock
+  # (>= 0.9) runs a widget's `onclick` command; card, icon and caption all carry
+  # it so the whole button is clickable.
+  buttons = [
+    {
+      text = "Shut down";
+      icon = ../wlogout/shutdown.png;
+      cmd = "systemctl poweroff";
+      x = -300;
+    }
+    {
+      text = "Reboot";
+      icon = ../wlogout/reboot.png;
+      cmd = "systemctl reboot";
+      x = -100;
+    }
+    {
+      text = "Log out";
+      icon = ../wlogout/logout.png;
+      cmd = "hyprctl dispatch exit";
+      x = 100;
+    }
+    {
+      text = "Suspend";
+      icon = ../wlogout/suspend.png;
+      cmd = "systemctl suspend";
+      x = 300;
+    }
+  ];
+  bottom = 60; # px from the bottom edge to the bottom of each card
+  common = {
+    monitor = hostVars.primaryMonitor;
+    halign = "center";
+    valign = "bottom";
+  };
+  card =
+    b:
+    common
+    // {
+      size = "150, 140";
+      position = "${toString b.x}, ${toString bottom}";
+      color = "rgba(35, 33, 54, 0.55)"; # palette.base, translucent
+      rounding = 18;
+      border_size = 2;
+      border_color = palette.hypr palette.highlightMid;
+      onclick = b.cmd;
+      zindex = 1;
+    };
+  icon =
+    b:
+    common
+    // {
+      path = "${b.icon}";
+      size = 56;
+      rounding = 0;
+      border_size = 0;
+      position = "${toString b.x}, ${toString (bottom + 58)}";
+      onclick = b.cmd;
+      zindex = 2;
+    };
+  caption =
+    b:
+    common
+    // {
+      inherit (b) text;
+      font_family = palette.font;
+      font_size = 14;
+      color = palette.hypr palette.text;
+      position = "${toString b.x}, ${toString (bottom + 18)}";
+      onclick = b.cmd;
+      zindex = 2;
+    };
+in
 {
   programs.hyprlock = {
     enable = true;
@@ -36,7 +111,9 @@
           rounding = 16;
         }
       ];
-      label = [
+      shape = map card buttons;
+      image = map icon buttons;
+      label = map caption buttons ++ [
         {
           monitor = hostVars.primaryMonitor;
           text = "$USER";

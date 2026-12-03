@@ -100,6 +100,9 @@ in
         "forcergbx, class:^(affinity.*|wine.*)$"
         "float, class:^(affinity.*|wine.*)$,title:^(?!.*Photo.*)"
         "minsize 1 1, class:^(affinity.*|wine.*)$"
+        # Keep the screen awake (no lock/dpms/suspend) while something is being watched or played
+        "idleinhibit fullscreen, class:.*"
+        "idleinhibit always, class:^(steam_app_.*|gamescope)$"
       ];
 
       gestures.workspace = "3, horizontal, workspace";
