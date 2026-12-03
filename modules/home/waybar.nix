@@ -1,8 +1,7 @@
 {
   pkgs,
   lib,
-  host,
-  config,
+  hostVars,
   ...
 }:
 
@@ -21,7 +20,7 @@ let
     fi
   '';
 
-  inherit (import ../../hosts/${host}/variables.nix) clock24h;
+  inherit (hostVars) clock24h;
 in
 with lib;
 {

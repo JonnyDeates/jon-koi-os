@@ -1,8 +1,7 @@
 {
-  config,
   pkgs,
-  lib,
   username,
+  hostVars,
   ...
 }:
 
@@ -22,8 +21,8 @@ let
     from pathlib import Path
     import aioesphomeapi
 
-    ESP32_HOST = "192.168.1.7"
-    ESP32_PORT = 6053
+    ESP32_HOST = "${hostVars.esp32.host}"
+    ESP32_PORT = ${toString hostVars.esp32.port}
     NOISE_PSK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "esphome-psk").read_text().strip()
 
     BUTTONS = {

@@ -1,12 +1,16 @@
-{ username, ... }:
+{ host, hostVars, ... }:
+
+let
+  flake = hostVars.flakePath;
+in
 
 {
   programs.command-not-found.enable = false;
 
   programs.bash.shellAliases = {
     # System
-    build-os = "nixos-rebuild-guard switch --flake /home/${username}/jon-koi-os#default";
-    upgrade-os = "nix flake update --flake ~/jon-koi-os/flake.nix";
+    build-os = "nixos-rebuild-guard switch --flake ${flake}#${host}";
+    upgrade-os = "nix flake update --flake ${flake}";
     gcCleanup = "nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
     zed = "zed-open";
     gammastop = "systemctl --user stop gammastep";
@@ -15,9 +19,9 @@
     restartWaybar = "systemctl --user reset-failed waybar.service; systemctl --user restart waybar.service";
     idlestart = "systemctl --user enable --now hypridle.service";
     idlestop = "systemctl --user disable --now hypridle.service";
-    pythonShell = "nix-shell ~/jon-koi-os/shells/python/python3.nix";
-    pythonAIShell = "nix-shell ~/jon-koi-os/shells/python/pythonAI.nix";
-    pythonAIAudioShell = "nix-shell ~/jon-koi-os/shells/python/pythonAISound.nix";
+    pythonShell = "nix-shell ${flake}/shells/python/python3.nix";
+    pythonAIShell = "nix-shell ${flake}/shells/python/pythonAI.nix";
+    pythonAIAudioShell = "nix-shell ${flake}/shells/python/pythonAISound.nix";
     ls = "eza --icons";
     ll = "eza -lh --icons --grid --group-directories-first";
     la = "eza -lah --icons --grid --group-directories-first";

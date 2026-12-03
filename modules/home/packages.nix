@@ -1,29 +1,21 @@
-{
-  pkgs,
-  username,
-  host,
-  ...
-}:
+{ pkgs, ... }:
 
-# The repo's own scripts (pkgs/) plus a few user packages.
+# The repo's own scripts (pkgs/, exposed as pkgs.jonkoi by the overlay in flake.nix).
 {
-  home.packages = [
-    (import ../../pkgs/emoji-picker.nix { inherit pkgs; })
-    (import ../../pkgs/web-search.nix { inherit pkgs; })
-    (import ../../pkgs/rofi-launcher.nix { inherit pkgs; })
-    (import ../../pkgs/screenshootin.nix { inherit pkgs; })
-    (import ../../pkgs/list-hypr-bindings.nix {
-      inherit pkgs;
-      inherit host;
-    })
-    (import ../../pkgs/system-settings.nix { inherit pkgs; })
-    (import ../../pkgs/vaultwarden-backup.nix {
-      inherit pkgs;
-      inherit username;
-    })
-    (import ../../pkgs/zed-open.nix { inherit pkgs; })
-    (pkgs.callPackage ../../pkgs/svgview/package.nix { })
-    (import ../system/discipline/shutdown-postpone.nix { inherit pkgs; })
-    pkgs.python3
-  ];
+  home.packages =
+    (with pkgs.jonkoi; [
+      emoji-picker
+      list-hypr-bindings
+      rofi-launcher
+      screenshootin
+      svgview
+      system-settings
+      vaultwarden-backup
+      web-search
+      zed-open
+    ])
+    ++ [
+      # Moves into the discipline module in Phase D.
+      (import ../system/discipline/shutdown-postpone.nix { inherit pkgs; })
+    ];
 }

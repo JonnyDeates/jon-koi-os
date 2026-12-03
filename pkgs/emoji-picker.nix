@@ -1,18 +1,24 @@
-{ pkgs }:
+{
+  writeShellApplication,
+  rofi,
+  gawk,
+  wl-clipboard,
+  libnotify,
+}:
 
-pkgs.writeShellScriptBin "emopicker9000" ''
-      # Get user selection via rofi from emoji file.
-       chosen=$(${pkgs.rofi}/bin/rofi -i -dmenu -config ~/.config/rofi/config-emoji.rasi < "$HOME/.config/.emoji" | awk '{print $1}')
-
-      # Exit if none chosen.
-      [ -z "$chosen" ] && exit
-
-      # If you run this command with an argument, it will automatically insert the
-      # character. Otherwise, show a message that the emoji has been copied.
-      if [ -n "$1" ]; then
-  	    ${pkgs.ydotool}/bin/ydotool type "$chosen"
-      else
-          printf '%s' "$chosen" | ${pkgs.wl-clipboard}/bin/wl-copy
-  	    ${pkgs.libnotify}/bin/notify-send "'$chosen' copied to clipboard." &
-      fi
-''
+# Pick an emoji from ~/.config/.emoji (modules/home/emoji.nix) and copy it.
+writeShellApplication {
+  name = "emopicker9000";
+  runtimeInputs = [
+    rofi
+    gawk
+    wl-clipboard
+    libnotify
+  ];
+  text = ''
+    chosen=$(rofi -i -dmenu -config ~/.config/rofi/config-emoji.rasi < "$HOME/.config/.emoji" | awk '{print $1}') || true
+    [ -n "$chosen" ] || exit 0
+    printf '%s' "$chosen" | wl-copy
+    notify-send "'$chosen' copied to clipboard." &
+  '';
+}

@@ -1,4 +1,4 @@
-{ username, ... }:
+{ config, hostVars, ... }:
 
 # Files placed in the home directory, default apps and desktop entries.
 {
@@ -16,7 +16,7 @@
   };
   home.file.".config/swappy/config".text = ''
     [Default]
-    save_dir=/home/${username}/Pictures/Screenshots
+    save_dir=${config.home.homeDirectory}/Pictures/Screenshots
     save_filename_format=swappy-%Y%m%d-%H%M%S.png
     show_panel=false
     line_size=5
@@ -37,7 +37,7 @@
       enable = true;
       defaultApplications = {
         "x-scheme-handler/deskthing" = "deskthing.desktop";
-        "x-scheme-handler/terminal" = "kitty.desktop";
+        "x-scheme-handler/terminal" = "${hostVars.terminal}.desktop";
         "inode/directory" = "thunar.desktop";
         "x-scheme-handler/file" = "thunar.desktop";
         "image/png" = "imv-dir.desktop";
@@ -58,7 +58,7 @@
 
   # Thunar terminal helper (XFCE uses its own helper system)
   home.file.".config/xfce4/helpers.rc".text = ''
-    TerminalEmulator=kitty
+    TerminalEmulator=${hostVars.terminal}
   '';
 
   # Steam wrapper for Flatpak (game shortcuts call "steam steam://...")
@@ -69,7 +69,7 @@
       #!/bin/sh
       flatpak override --user \
         --filesystem='/mnt/game_disc' \
-        --filesystem='/home/${username}/Documents/r2modman' \
+        --filesystem='${config.home.homeDirectory}/Documents/r2modman' \
         --share=network \
         com.valvesoftware.Steam
       exec flatpak run com.valvesoftware.Steam "$@"

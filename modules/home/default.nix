@@ -11,6 +11,7 @@
     ./swaync.nix
     ./waybar.nix
     ./gammastep.nix
+    ./session.nix
     ./deskthing.nix
     ./docker-apps.nix
   ];

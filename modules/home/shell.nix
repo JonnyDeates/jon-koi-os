@@ -1,12 +1,12 @@
 {
   pkgs,
   lib,
-  host,
+  hostVars,
   ...
 }:
 
 let
-  inherit (import ../../hosts/${host}/variables.nix) gitUsername gitEmail;
+  inherit (hostVars) gitUsername gitEmail;
 in
 {
   programs = {

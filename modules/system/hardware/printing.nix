@@ -1,5 +1,6 @@
 {
   pkgs,
+  hostVars,
   ...
 }:
 {
@@ -17,10 +18,7 @@
     };
     printing = {
       listenAddresses = [ "*:631" ];
-      allowFrom = [
-        "192.168.1.139"
-        "192.168.1.9"
-      ];
+      allowFrom = hostVars.printerAllowedIps;
       browsing = true;
       defaultShared = true;
       openFirewall = true;

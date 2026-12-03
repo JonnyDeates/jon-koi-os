@@ -7,6 +7,9 @@
 }:
 
 let
+  uid = toString config.users.users.${username}.uid;
+  runtimeDir = "/run/user/${uid}";
+
   # The Car Thing (Superbird firmware) does not enumerate on cold boot on this
   # machine — kernel sees nothing until the cable is physically replugged. The
   # usb_dev `authorized` flag is a trust bit, not a port power cycle, so it
@@ -70,7 +73,7 @@ let
     sleep 3
 
     # Check if the user's graphical session is running
-    if [ ! -S /run/user/1000/wayland-1 ] && [ ! -S /run/user/1000/wayland-0 ]; then
+    if [ ! -S ${runtimeDir}/wayland-1 ] && [ ! -S ${runtimeDir}/wayland-0 ]; then
       echo "deskthing-udev-trigger: graphical session not ready, skipping restart"
       exit 0
     fi
@@ -79,14 +82,14 @@ let
     # `runuser -u` (not `-l`) avoids the login-shell that treats `env` as a script path.
     ${pkgs.util-linux}/bin/runuser -u ${username} -- \
       ${pkgs.coreutils}/bin/env \
-        XDG_RUNTIME_DIR=/run/user/1000 \
-        DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+        XDG_RUNTIME_DIR=${runtimeDir} \
+        DBUS_SESSION_BUS_ADDRESS=unix:path=${runtimeDir}/bus \
       ${pkgs.systemd}/bin/systemctl --user reset-failed deskThingService || true
 
     ${pkgs.util-linux}/bin/runuser -u ${username} -- \
       ${pkgs.coreutils}/bin/env \
-        XDG_RUNTIME_DIR=/run/user/1000 \
-        DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+        XDG_RUNTIME_DIR=${runtimeDir} \
+        DBUS_SESSION_BUS_ADDRESS=unix:path=${runtimeDir}/bus \
       ${pkgs.systemd}/bin/systemctl --user restart deskThingService
 
     echo "deskthing-udev-trigger: deskThingService restart requested"

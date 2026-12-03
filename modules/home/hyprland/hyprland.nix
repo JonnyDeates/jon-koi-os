@@ -1,15 +1,12 @@
 {
   pkgs,
-  config,
   lib,
-  inputs,
-  username,
-  host,
+  hostVars,
   ...
 }:
 
 let
-  inherit (import ../../../hosts/${host}/variables.nix)
+  inherit (hostVars)
     browser
     terminal
     extraMonitorSettings
@@ -59,14 +56,6 @@ with lib;
           env = HYPRCURSOR_THEME,Bibata-Modern-Ice
           env = HYPRCURSOR_SIZE,64
           env = XCURSOR_SIZE,64
-          exec-once = dbus-update-activation-environment --systemd --all
-          exec-once = systemctl --user import-environment QT_QPA_PLATFORMTHEME WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
-          exec-once = killall -q swaync;sleep .5 && swaync
-          exec-once = nm-applet --indicator
-          exec-once = lxqt-policykit-agent
-          exec-once = sleep 2 && hypridle
-          exec-once = sleep 4 && wayvnc --output=DP-1 0.0.0.0 5900 # remote desktop, only reachable from the OpenVPN subnet (remote-access.nix)
-          exec-once = sleep 3 && wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 1.0
           monitor=,preferred,auto,1
           ${extraMonitorSettings}
 

@@ -1,6 +1,6 @@
 {
-  config,
   pkgs,
+  username,
   ...
 }:
 
@@ -74,7 +74,7 @@ in
       # Grant Amethyst access to the game library and Steam's flatpak data
       ${pkgs.flatpak}/bin/flatpak override ${amethystId} \
         --filesystem=/mnt/game_disc \
-        --filesystem=/home/jonkoi/.var/app/com.valvesoftware.Steam
+        --filesystem=/home/${username}/.var/app/com.valvesoftware.Steam
 
       # Bootstrap ArtCraft Launcher from its GitHub release bundle if missing.
       # Its runtime (org.freedesktop.Platform) is pulled from Flathub.

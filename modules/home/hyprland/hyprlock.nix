@@ -1,10 +1,8 @@
 {
-  pkgs,
-  username,
-  lib,
+  config,
+  hostVars,
   ...
 }:
-with lib;
 {
   programs.hyprlock = {
     enable = true;
@@ -17,7 +15,7 @@ with lib;
       };
       background = [
         {
-          path = "/home/${username}/Pictures/Wallpapers/jonkoios.png";
+          path = "${config.home.homeDirectory}/Pictures/Wallpapers/jonkoios.png";
           blur_passes = 3;
           blur_size = 8;
         }
@@ -26,7 +24,7 @@ with lib;
         {
           size = "400, 50";
           position = "0, -80";
-          monitor = "DP-1";
+          monitor = hostVars.primaryMonitor;
           dots_center = true;
           fade_on_empty = false;
           font_color = "rgb(202, 211, 245)";
@@ -39,7 +37,7 @@ with lib;
       ];
       label = [
         {
-          monitor = "DP-1";
+          monitor = hostVars.primaryMonitor;
           text = "$USER";
           font_size = "48";
           color = "rgb(202, 211, 245)";
@@ -48,7 +46,7 @@ with lib;
           position = "0, 0";
         }
         {
-          monitor = "DP-1";
+          monitor = hostVars.primaryMonitor;
           text = "$TIME";
           font_size = "72";
           color = "rgb(202, 211, 245)";
@@ -57,7 +55,7 @@ with lib;
           position = "0, 144";
         }
         {
-          monitor = "DP-1";
+          monitor = hostVars.primaryMonitor;
           text = "Failure Count: $ATTEMPTS";
           font_size = "12";
           color = "rgba(204, 34, 34, 1.0)";

@@ -1,13 +1,11 @@
 {
   pkgs,
-  lib,
-  username,
+  config,
   ...
 }:
-with lib;
 
 let
-  deskThingApp = "/home/${username}/Applications/deskthing-linux-0.11.17.AppImage";
+  deskThingApp = "${config.home.homeDirectory}/Applications/deskthing-linux-0.11.17.AppImage";
 
   closeWindow = pkgs.writeShellScript "deskthing-close-window" ''
     # Wait up to 60s for DeskThing's window to show up — on cold boot the

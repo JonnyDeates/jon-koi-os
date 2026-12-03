@@ -22,6 +22,7 @@
       system = "x86_64-linux";
       host = "default";
       username = "jonkoi";
+      hostVars = import ./hosts/${host}/variables.nix;
 
       unstable-overlay =
         final: prev:
@@ -43,26 +44,37 @@
       nixosConfigurations = {
         "${host}" = nixpkgs.lib.nixosSystem {
           specialArgs = {
-            inherit system;
-            inherit inputs;
-            inherit username;
-            inherit host;
+            inherit
+              inputs
+              username
+              host
+              hostVars
+              ;
           };
           modules = [
             {
               nixpkgs.overlays = [
                 (import ./overlays/bettercrewlink.nix)
                 unstable-overlay
+                # The repo's own scripts as pkgs.jonkoi.* (pkgs/default.nix)
+                (final: _prev: {
+                  jonkoi = import ./pkgs {
+                    pkgs = final;
+                    inherit hostVars;
+                  };
+                })
               ];
             }
             ./hosts/${host}/config.nix
             home-manager.nixosModules.home-manager
             {
               home-manager.extraSpecialArgs = {
-                inherit system;
-                inherit username;
-                inherit inputs;
-                inherit host;
+                inherit
+                  inputs
+                  username
+                  host
+                  hostVars
+                  ;
               };
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;

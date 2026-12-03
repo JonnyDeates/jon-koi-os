@@ -1,13 +1,12 @@
 {
   pkgs,
-  config,
   username,
-  host,
+  hostVars,
   ...
 }:
 
 let
-  inherit (import ./variables.nix) gitUsername;
+  inherit (hostVars) gitUsername;
 in
 {
   users.groups.adbusers = { };
@@ -15,6 +14,8 @@ in
     "${username}" = {
       homeMode = "755";
       isNormalUser = true;
+      # Fixed so system services can address /run/user/<uid> without guessing.
+      uid = 1000;
       description = "${gitUsername}";
       extraGroups = [
         "networkmanager"

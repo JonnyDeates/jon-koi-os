@@ -27,7 +27,6 @@
   };
 
   environment.systemPackages = with pkgs; [
-    lxqt.lxqt-policykit # A PolicyKit authentication agent for the LXQt desktop environment. It handles authorization for various system-level tasks.
     mangohud # An overlay for Vulkan and DirectX applications that shows real‑time performance metrics (e.g., FPS, CPU/GPU usage) while gaming.
     wl-clipboard # A command‑line utility for accessing the Wayland clipboard (copying and pasting) in scripts or terminal sessions.
     vipsdisp # Tiny image viewer with libvips
@@ -35,13 +34,11 @@
     yad # “Yet Another Dialog”—a tool that creates simple graphical dialog boxes from shell scripts.
     grim # A screenshot utility for Wayland compositors—it captures the screen (or a region) and outputs an image.
     slurp # A selection tool for Wayland that lets you interactively select a region of the screen (often used in tandem with grim).
-    swaynotificationcenter # A notification center tailored for the Sway window manager, helping to organize and view notifications.
     file-roller # The default graphical archive manager for GNOME (often simply called “Archive Manager”), used to view and extract archive files.
     imv # A simple image viewer that works well on both Wayland and X11.
     transmission_4-gtk # The GTK‑based graphical interface for Transmission, a BitTorrent client.
     mpv # A versatile media player capable of playing video and audio with high‑quality output and extensive format support.
     hyprpicker
-    hypridle
     remmina # A remote desktop client that supports multiple protocols (such as RDP, VNC, and SSH) to access other computers.
   ];
 

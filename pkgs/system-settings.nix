@@ -1,5 +1,18 @@
-{ pkgs }:
-pkgs.writeShellScriptBin "system-settings" ''
+{
+  writeShellApplication,
+  yad,
+  swaynotificationcenter,
+}:
+
+# yad dialog: discipline schedule + postpone state, DND and idle toggles.
+# The schedule text is restated here for now; Phase D makes discipline-window-check the single source.
+writeShellApplication {
+  name = "system-settings";
+  runtimeInputs = [
+    yad
+    swaynotificationcenter
+  ];
+  text = ''
     DAY=$(date +%u)
     HOUR=$(date +%-H)
 
@@ -22,7 +35,7 @@ pkgs.writeShellScriptBin "system-settings" ''
     POSTPONE_FILE="/var/lib/shutdown-timer/postpone-last"
     case "$NIGHT_DOW" in
       4|5|6)
-        if [ "$(cat "$POSTPONE_FILE" 2>/dev/null)" = "$NIGHT_DATE" ]; then
+        if [ "$(cat "$POSTPONE_FILE" 2>/dev/null || true)" = "$NIGHT_DATE" ]; then
           POSTPONE_STATE="Used (shutdown at 01:00)"
           TONIGHT_DEADLINE="01:00"
         else
@@ -42,7 +55,7 @@ pkgs.writeShellScriptBin "system-settings" ''
       fi
     fi
 
-    DND=$(${pkgs.swaynotificationcenter}/bin/swaync-client -D 2>/dev/null || echo unknown)
+    DND=$(swaync-client -D 2>/dev/null || echo unknown)
     case "$DND" in
       true)  DND_STATE="ON" ;;
       false) DND_STATE="OFF" ;;
@@ -56,27 +69,29 @@ pkgs.writeShellScriptBin "system-settings" ''
     fi
 
     TEXT="━━━ Shutdown Schedule ━━━
-    Sun–Wed nights: 22:00
-    Thu–Sat nights: 00:00
+      Sun–Wed nights: 22:00
+      Thu–Sat nights: 00:00
 
-    Tonight (''${NIGHT_LABEL}): ''${TONIGHT_DEADLINE}
-    Postpone (Thu–Sat): ''${POSTPONE_STATE}
+      Tonight (''${NIGHT_LABEL}): ''${TONIGHT_DEADLINE}
+      Postpone (Thu–Sat): ''${POSTPONE_STATE}
 
-  ━━━ Steam Block Schedule ━━━
-    Mon–Thu: 06:00 – 17:00
-    Fri:     06:00 – 13:00
-    Sat–Sun: Free
+    ━━━ Steam Block Schedule ━━━
+      Mon–Thu: 06:00 – 17:00
+      Fri:     06:00 – 13:00
+      Sat–Sun: Free
 
-    Right now: ''${STEAM_STATE}
+      Right now: ''${STEAM_STATE}
 
-  ━━━ Notifications ━━━
-    Do Not Disturb: ''${DND_STATE}
+    ━━━ Notifications ━━━
+      Do Not Disturb: ''${DND_STATE}
 
-  ━━━ Idle ━━━
-    ''${IDLE_STATE}
-  "
+    ━━━ Idle ━━━
+      ''${IDLE_STATE}
+    "
 
-    ${pkgs.yad}/bin/yad \
+    # yad reports the pressed button through its exit code, so don't let errexit swallow it.
+    rc=0
+    yad \
       --title="System Settings" \
       --center --width=520 --fixed \
       --text="''${TEXT}" \
@@ -85,12 +100,12 @@ pkgs.writeShellScriptBin "system-settings" ''
       --button="Toggle DND:202" \
       --button="Open Notification Center:203" \
       --button="Toggle Idle Inhibitor:204" \
-      --button="Close:0"
+      --button="Close:0" || rc=$?
 
-    case $? in
+    case $rc in
       200) shutdown-postpone ;;
-      202) ${pkgs.swaynotificationcenter}/bin/swaync-client -d ;;
-      203) ${pkgs.swaynotificationcenter}/bin/swaync-client -t ;;
+      202) swaync-client -d ;;
+      203) swaync-client -t ;;
       204)
         if systemctl --user is-active --quiet hypridle.service; then
           systemctl --user stop hypridle.service
@@ -99,4 +114,5 @@ pkgs.writeShellScriptBin "system-settings" ''
         fi
         ;;
     esac
-''
+  '';
+}

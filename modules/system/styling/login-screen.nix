@@ -3,8 +3,12 @@
   ...
 }:
 {
-  # SDDM runs its greeter on Wayland (below), so no X11 setupCommands/xrandr apply.
-  # The theme's Qt dependencies belong in sddm.extraPackages, not systemPackages.
+  # The theme itself must be in systemPackages: SDDM discovers themes via
+  # /run/current-system/sw/share/sddm/themes. Its Qt dependencies go in
+  # sddm.extraPackages below (that only extends the greeter's Qt environment).
+  environment.systemPackages = [ pkgs.sddm-astronaut ];
+
+  # SDDM runs its greeter on Wayland, so no X11 setupCommands/xrandr apply.
   services = {
 
     displayManager = {

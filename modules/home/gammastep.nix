@@ -1,12 +1,11 @@
 {
   pkgs,
-  lib,
-  username,
+  config,
   ...
 }:
 
 let
-  configPath = "/home/${username}/.config/gammastep/config_mutable.ini";
+  configPath = "${config.home.homeDirectory}/.config/gammastep/config_mutable.ini";
 
   # --- THE GUI SCRIPT ---
   gammaGui = pkgs.writeShellScriptBin "gamma-gui" ''

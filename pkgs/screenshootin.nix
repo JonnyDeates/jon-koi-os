@@ -1,5 +1,20 @@
-{ pkgs }:
+{
+  writeShellApplication,
+  grim,
+  slurp,
+  swappy,
+}:
 
-pkgs.writeShellScriptBin "screenshootin" ''
-  grim -g "$(slurp)" - | swappy -f -
-''
+# Select a region, screenshot it, open it in swappy for annotation.
+writeShellApplication {
+  name = "screenshootin";
+  runtimeInputs = [
+    grim
+    slurp
+    swappy
+  ];
+  text = ''
+    region=$(slurp) || exit 0
+    grim -g "$region" - | swappy -f -
+  '';
+}
