@@ -102,6 +102,8 @@ let
             systemctl --user stop gammastep
             ${pkgs.libnotify}/bin/notify-send "Gammastep" "Service Stopped" -i weather-clear
         fi
+        # Tell waybar's gamma module to refresh (it listens on SIGRTMIN+8 instead of polling).
+        pkill -RTMIN+8 waybar || true
   '';
 
   # --- THE START SCRIPT ---

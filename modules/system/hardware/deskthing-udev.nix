@@ -116,13 +116,11 @@ in
     };
 
     # Boot-time software "replug" so the Car Thing enumerates without manual
-    # intervention. Runs before any graphical session so the user-level
-    # deskThingService sees the device when it starts.
+    # intervention. (No longer ordered before graphical.target or after the
+    # deprecated udev-settle: that could hold the boot up for its 90 s timeout.)
     systemd.services.deskthing-usb-reset = {
       description = "Software-replug the Spotify Car Thing on boot";
       wantedBy = [ "multi-user.target" ];
-      before = [ "graphical.target" ];
-      after = [ "systemd-udev-settle.service" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = false;

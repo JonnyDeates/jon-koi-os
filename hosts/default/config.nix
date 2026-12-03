@@ -15,6 +15,14 @@
     # This is for OBS Virtual Cam Support
     kernelModules = [ "v4l2loopback" ];
     extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
+    kernelParams = [
+      "mem_sleep_default=deep" # Explicitly use deep sleep
+      "resume=UUID=a56d2645-af86-4b76-9a7e-1d6b45464c3e" # The UUID of the filesystem containing the swapfile
+      "resume_offset=81305600" # The offset from filefrag (first physical_offset)
+      "usbcore.autosuspend=-1"
+      "amdgpu.gpu_recovery=1" # Enable GPU recovery on reset instead of full crash
+      "amdgpu.runpm=0" # Disable GPU runtime power management (prevents RDNA3 power state reset crashes)
+    ];
     # Bootloader.
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
@@ -25,6 +33,15 @@
     };
     plymouth.enable = true;
   };
+
+  powerManagement = {
+    enable = true;
+    cpuFreqGovernor = "performance";
+    powertop.enable = false;
+  };
+
+  # Was in hardware.nix; purpose undocumented. Remove if nothing needs it.
+  networking.firewall.allowedUDPPorts = [ 10578 ];
 
   environment.variables = {
     HSA_OVERRIDE_GFX_VERSION = "11.0.0";

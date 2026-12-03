@@ -112,7 +112,6 @@
   # Optimization settings and garbage collection automation
   nix = {
     settings = {
-      auto-optimise-store = true;
       download-buffer-size = 52428800;
       experimental-features = [
         "nix-command"
@@ -123,6 +122,11 @@
       automatic = true;
       dates = "weekly";
       options = "--delete-older-than 7d";
+    };
+    # Deduplicate the store weekly instead of on every build.
+    optimise = {
+      automatic = true;
+      dates = [ "weekly" ];
     };
   };
 }

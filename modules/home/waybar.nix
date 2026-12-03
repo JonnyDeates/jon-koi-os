@@ -138,8 +138,9 @@ with lib;
         "custom/gamma_toggle" = {
           return-type = "json";
           exec = "${gammaWaybarModule}/bin/gamma-waybar";
-          # Check status every 2 seconds
-          interval = 2;
+          # Refresh on SIGRTMIN+8 (sent by gamma-gui and the gammastart/gammastop aliases) instead of polling.
+          signal = 8;
+          interval = "once";
           # Left click opens the GUI we created in gammastep.nix
           on-click = "gamma-gui";
           # Right click can be a quick toggle if you want (optional)

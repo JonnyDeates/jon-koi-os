@@ -49,7 +49,8 @@ in
       enable = true;
       enableCompletion = true;
       initExtra = lib.mkAfter ''
-        fastfetch
+        # Only in a top-level interactive shell, not every subshell/tool terminal.
+        [[ $SHLVL -eq 1 ]] && fastfetch
         if [ -f $HOME/.bashrc-personal ]; then
           source $HOME/.bashrc-personal
         fi

@@ -26,14 +26,6 @@
   ];
   boot.initrd.kernelModules = [ "amdgpu" ];
   boot.kernelModules = [ "kvm-amd" ];
-  boot.kernelParams = [
-    "mem_sleep_default=deep" # Explicitly use deep sleep
-    "resume=UUID=a56d2645-af86-4b76-9a7e-1d6b45464c3e" # The UUID of the filesystem containing the swapfile
-    "resume_offset=81305600" # The offset from filefrag (first physical_offset)
-    "usbcore.autosuspend=-1"
-    "amdgpu.gpu_recovery=1" # Enable GPU recovery on reset instead of full crash
-    "amdgpu.runpm=0" # Disable GPU runtime power management (prevents RDNA3 power state reset crashes)
-  ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
@@ -84,15 +76,6 @@
   # still possible to use this option, but it's recommended to use it in conjunction
   # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
   networking.useDHCP = lib.mkDefault true;
-  networking.firewall.allowedUDPPorts = [ 10578 ];
-  # networking.interfaces.eno1.useDHCP = lib.mkDefault true;
-  # networking.interfaces.wlp13s0.useDHCP = lib.mkDefault true;
-  powerManagement = {
-    enable = true;
-    cpuFreqGovernor = "performance";
-    # Added: Power saving tweaks
-    powertop.enable = false;
-  };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

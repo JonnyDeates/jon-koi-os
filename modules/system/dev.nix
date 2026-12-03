@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
 {
   environment.variables = {
@@ -16,6 +16,6 @@
     pnpm
     prisma-engines
     openssl
-    inputs.openclaude-flake.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkgs.jonkoi.openclaude # pkgs/openclaude, pinned release
   ];
 }

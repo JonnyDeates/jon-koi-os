@@ -6,7 +6,6 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager/release-25.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    openclaude-flake.url = "github:JonnyDeates/openclaude-flake";
     space-wallpaper.url = "github:JonnyDeates/nix-space-wallpaper";
     space-wallpaper.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -19,26 +18,25 @@
       ...
     }@inputs:
     let
-      system = "x86_64-linux";
       host = "default";
       username = "jonkoi";
       hostVars = import ./hosts/${host}/variables.nix;
 
-      unstable-overlay =
-        final: prev:
-        let
-          unstable = import nixpkgs-unstable {
-            inherit system;
-            config.allowUnfree = true;
-          };
-        in
-        {
-          bambu-studio = unstable.bambu-studio;
-          r2modman = unstable.r2modman;
-          claude-code = unstable.claude-code;
-          blender = unstable.blender;
-          godot_4-mono = unstable.godot_4-mono; # 4.7.2, matches the Steam Audio fork
+      # pkgs.unstable is the whole nixos-unstable set (same config as the main
+      # pkgs, so allowUnfree carries over); a few packages are taken from it.
+      unstable-overlay = final: prev: {
+        unstable = import nixpkgs-unstable {
+          inherit (prev) config;
+          system = prev.stdenv.hostPlatform.system;
         };
+        inherit (final.unstable)
+          bambu-studio
+          r2modman
+          claude-code
+          blender
+          godot_4-mono # 4.7.2, matches the Steam Audio fork
+          ;
+      };
     in
     {
       nixosConfigurations = {

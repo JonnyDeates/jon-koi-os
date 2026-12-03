@@ -13,8 +13,8 @@ in
     upgrade-os = "nix flake update --flake ${flake}";
     gcCleanup = "nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
     zed = "zed-open";
-    gammastop = "systemctl --user stop gammastep";
-    gammastart = "systemctl --user start gammastep";
+    gammastop = "systemctl --user stop gammastep; pkill -RTMIN+8 waybar";
+    gammastart = "systemctl --user start gammastep; pkill -RTMIN+8 waybar";
     restartDeskThing = "systemctl --user restart deskThingService";
     restartWaybar = "systemctl --user reset-failed waybar.service; systemctl --user restart waybar.service";
     idlestart = "systemctl --user enable --now hypridle.service";
