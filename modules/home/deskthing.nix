@@ -1,6 +1,8 @@
 {
   pkgs,
+  lib,
   config,
+  osConfig,
   ...
 }:
 
@@ -65,46 +67,48 @@ let
   '';
 in
 {
-  systemd.user.services.deskThingService = {
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
+  config = lib.mkIf osConfig.jonkoi.deskthing.enable {
+    systemd.user.services.deskThingService = {
+      Install = {
+        WantedBy = [ "graphical-session.target" ];
+      };
+
+      Unit = {
+        Description = "Start Desk Thing Service";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+        Wants = [ "graphical-session.target" ];
+        StartLimitIntervalSec = 600;
+        StartLimitBurst = 10;
+      };
+
+      Service = {
+        Type = "simple";
+        # Prepare ADB connection before launching
+        ExecStartPre = "${prepareAdb}";
+        ExecStart = "${pkgs.appimage-run}/bin/appimage-run ${deskThingApp}";
+        ExecStartPost = "${closeWindow}";
+        Restart = "on-failure";
+        RestartSec = 10;
+        TimeoutStartSec = "60s";
+        IOSchedulingClass = "idle";
+      };
     };
 
-    Unit = {
-      Description = "Start Desk Thing Service";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-      Wants = [ "graphical-session.target" ];
-      StartLimitIntervalSec = 600;
-      StartLimitBurst = 10;
-    };
-
-    Service = {
-      Type = "simple";
-      # Prepare ADB connection before launching
-      ExecStartPre = "${prepareAdb}";
-      ExecStart = "${pkgs.appimage-run}/bin/appimage-run ${deskThingApp}";
-      ExecStartPost = "${closeWindow}";
-      Restart = "on-failure";
-      RestartSec = 10;
-      TimeoutStartSec = "60s";
-      IOSchedulingClass = "idle";
-    };
+    # Launcher tile — clears any prior failed/rate-limit state then starts the service.
+    # Also handles deskthing:// OAuth callbacks via uriHandler above.
+    # Icon expects /home/<user>/.local/share/icons/hicolor/512x512/apps/deskthing.png
+    home.file.".local/share/applications/deskthing.desktop".text = ''
+      [Desktop Entry]
+      Name=DeskThing
+      Comment=Spotify Car Thing companion
+      Exec=${uriHandler} %u
+      Icon=deskthing
+      Terminal=false
+      Type=Application
+      Categories=Utility;
+      StartupWMClass=DeskThing
+      MimeType=x-scheme-handler/deskthing;
+    '';
   };
-
-  # Launcher tile — clears any prior failed/rate-limit state then starts the service.
-  # Also handles deskthing:// OAuth callbacks via uriHandler above.
-  # Icon expects /home/<user>/.local/share/icons/hicolor/512x512/apps/deskthing.png
-  home.file.".local/share/applications/deskthing.desktop".text = ''
-    [Desktop Entry]
-    Name=DeskThing
-    Comment=Spotify Car Thing companion
-    Exec=${uriHandler} %u
-    Icon=deskthing
-    Terminal=false
-    Type=Application
-    Categories=Utility;
-    StartupWMClass=DeskThing
-    MimeType=x-scheme-handler/deskthing;
-  '';
 }

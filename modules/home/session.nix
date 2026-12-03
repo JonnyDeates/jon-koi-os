@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  osConfig,
   hostVars,
   ...
 }:
@@ -19,14 +20,14 @@
   # wayvnc remote desktop of the primary output. No auth of its own: it is only
   # reachable from the OpenVPN subnet (firewall rule in modules/system/remote-access.nix).
   # Written as a plain unit because HM's services.wayvnc cannot pass --output.
-  systemd.user.services.wayvnc = {
+  systemd.user.services.wayvnc = lib.mkIf osConfig.jonkoi.remoteAccess.enable {
     Unit = {
       Description = "wayvnc remote desktop (VPN subnet only)";
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${lib.getExe pkgs.wayvnc} --output=${hostVars.primaryMonitor} 0.0.0.0 5900";
+      ExecStart = "${lib.getExe pkgs.wayvnc} --output=${hostVars.primaryMonitor} 0.0.0.0 ${toString osConfig.jonkoi.remoteAccess.vncPort}";
       Restart = "on-failure";
       RestartSec = 5;
     };

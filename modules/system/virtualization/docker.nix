@@ -1,29 +1,35 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
+
+let
+  cfg = config.jonkoi.virtualization;
+in
 {
-  programs = {
-    # Allows for docker images, and virtualization of containers
-    virt-manager.enable = true;
-  };
-  environment.systemPackages = with pkgs; [
-
-    # A lightweight application for accessing the graphical console of virtual machines managed by libvirt.
-    virt-viewer
-    # A tool that lets you run containerized Linux distributions in a user‑space environment, isolating them from your host.
-    distrobox
-
-    docker-compose
+  config = lib.mkMerge [
+    (lib.mkIf cfg.docker.enable {
+      virtualisation.docker = {
+        enable = true;
+        package = pkgs.docker_29;
+        # Socket-activated: the daemon starts on first use instead of at boot.
+        enableOnBoot = false;
+      };
+      environment.systemPackages = [ pkgs.docker-compose ];
+    })
+    (lib.mkIf cfg.podman.enable {
+      virtualisation.podman = {
+        enable = true;
+        defaultNetwork.settings.dns_enabled = true;
+      };
+      environment.systemPackages = [ pkgs.distrobox ];
+    })
+    (lib.mkIf cfg.libvirt.enable {
+      virtualisation.libvirtd.enable = true;
+      programs.virt-manager.enable = true;
+      environment.systemPackages = [ pkgs.virt-viewer ];
+    })
   ];
-
-  # Virtualization / Containers
-  virtualisation.docker.enable = true;
-  virtualisation.docker.package = pkgs.docker_29;
-  virtualisation.libvirtd.enable = true;
-  virtualisation.podman = {
-    enable = true;
-    #    dockerCompat = true;
-    defaultNetwork.settings.dns_enabled = true;
-  };
 }

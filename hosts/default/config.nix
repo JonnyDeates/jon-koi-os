@@ -15,10 +15,6 @@
     # This is for OBS Virtual Cam Support
     kernelModules = [ "v4l2loopback" ];
     extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
-    # Needed For Some Steam Games
-    kernel.sysctl = {
-      "vm.max_map_count" = 2147483642;
-    };
     # Bootloader.
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
@@ -37,6 +33,21 @@
 
   # Extra Module Options
   drivers.amdgpu.enable = true;
+
+  # Feature toggles (modules/system/options.nix)
+  jonkoi = {
+    remoteAccess.enable = true;
+    gaming.enable = true;
+    virtualization = {
+      docker.enable = true;
+      podman.enable = true;
+      libvirt.enable = true;
+      kubernetes.enable = true;
+    };
+    vaultwarden.enable = true;
+    printerMaintenance.enable = true;
+    deskthing.enable = true;
+  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

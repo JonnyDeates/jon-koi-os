@@ -96,7 +96,7 @@ let
   '';
 in
 {
-  config = {
+  config = lib.mkIf config.jonkoi.deskthing.enable {
     # udev rules for Spotify Car Thing (Superbird)
     services.udev.extraRules = ''
       # Grant plugdev group access to Car Thing

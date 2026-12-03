@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   username,
@@ -94,19 +95,21 @@ let
   };
 in
 {
-  services.flatpak.enable = true;
-  environment.systemPackages = [ pkgs.flatpak-builder ];
+  config = lib.mkIf config.jonkoi.gaming.enable {
+    services.flatpak.enable = true;
+    environment.systemPackages = [ pkgs.flatpak-builder ];
 
-  systemd.services.flatpak-managed = {
-    description = "Install, prune and update the declared Flatpaks";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.getExe manageScript;
-      # Flathub can be slow; don't let a stuck download hang the unit forever.
-      TimeoutStartSec = "30min";
+    systemd.services.flatpak-managed = {
+      description = "Install, prune and update the declared Flatpaks";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe manageScript;
+        # Flathub can be slow; don't let a stuck download hang the unit forever.
+        TimeoutStartSec = "30min";
+      };
     };
   };
 }

@@ -72,7 +72,6 @@
     bitwarden-cli # CLI for Bitwarden/Vaultwarden password manager
     jq # Command-line JSON processor
     libsecret
-    steamcmd # CLI for downloading Steam content (dedicated servers, workshop mods)
   ];
 
   services = {

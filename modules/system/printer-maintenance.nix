@@ -100,7 +100,7 @@ let
   '';
 in
 {
-  config = {
+  config = lib.mkIf config.jonkoi.printerMaintenance.enable {
     systemd.services.printer-test = {
       description = "Send color test page to Epson ET-2850 to prevent head clogs";
       serviceConfig = {

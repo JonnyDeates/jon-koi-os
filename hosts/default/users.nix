@@ -1,5 +1,7 @@
 {
   pkgs,
+  lib,
+  config,
   username,
   hostVars,
   ...
@@ -23,13 +25,13 @@ in
         "docker"
         "libvirtd"
         "scanner"
-        "gamemode"
         "lp"
         "adbusers"
         "video"
         "plugdev"
         "dialout"
-      ];
+      ]
+      ++ lib.optional config.jonkoi.gaming.enable "gamemode";
       shell = pkgs.bash;
       ignoreShellProgramCheck = true;
     };

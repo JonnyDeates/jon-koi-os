@@ -1,5 +1,6 @@
 {
   imports = [
+    ./options.nix
     ./core.nix
     ./desktop.nix
     ./dev.nix
@@ -13,7 +14,7 @@
     ./apps.nix
     ./nix-ld.nix
     ./vaultwarden.nix
-    ./printer-test.nix
+    ./printer-maintenance.nix
     ./remote-access.nix
   ];
 }
