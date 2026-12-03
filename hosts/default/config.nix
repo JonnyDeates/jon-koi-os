@@ -40,9 +40,6 @@
     powertop.enable = false;
   };
 
-  # Was in hardware.nix; purpose undocumented. Remove if nothing needs it.
-  networking.firewall.allowedUDPPorts = [ 10578 ];
-
   environment.variables = {
     HSA_OVERRIDE_GFX_VERSION = "11.0.0";
     AMD_VULKAN_ICD = "RADV";
