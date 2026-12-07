@@ -14,6 +14,9 @@
   environment.systemPackages = with pkgs; [
     # A system tray applet that provides a graphical interface for managing network connections via NetworkManager.
     networkmanagerapplet
+    # Official Proton VPN app; it creates its WireGuard/OpenVPN tunnels through
+    # NetworkManager and keeps the login in the Secret Service (gnome-keyring).
+    protonvpn-gui
   ];
   programs = {
     # Network diagnostics tool
@@ -21,6 +24,9 @@
   };
   networking.firewall = {
     enable = true;
+    # WireGuard VPNs (Proton) route replies through the tunnel, which the
+    # strict reverse-path check drops; "loose" still rejects unroutable sources.
+    checkReversePath = "loose";
     # enp15s0u2 is the USB network link to the Spotify Car Thing (DeskThing).
     # Only the DeskThing server port is open on it; it used to be every TCP
     # port, which also exposed sshd, CUPS and wayvnc on that link.
