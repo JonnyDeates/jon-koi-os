@@ -160,6 +160,16 @@ in
           stand = 1214700371;
         };
       };
+      standHeight = mkOption {
+        type = types.nullOr types.number;
+        default = 36;
+        example = 42.5;
+        description = ''
+          Height (in the desk's units, inches) to raise the desk to for a
+          standing break, via the ESPHome "Desk height" number entity. null
+          uses the desk's Stand preset button instead.
+        '';
+      };
     };
     steamBlocker.enable = mkEnableOption "killing game launchers during weekday work hours";
   };

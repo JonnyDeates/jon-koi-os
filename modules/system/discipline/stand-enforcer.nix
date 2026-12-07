@@ -28,6 +28,43 @@ let
     PORT = ${toString scfg.port}
     PSK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "esphome-psk").read_text().strip()
     BUTTONS = ${builtins.toJSON scfg.buttons}
+    # Target for "stand" in the desk's units (inches); None = the Stand preset.
+    STAND_HEIGHT = ${if scfg.standHeight == null then "None" else toString scfg.standHeight}
+
+    async def go_to_height(cli, target):
+        """Drive the desk to `target` via its "Desk height" number entity.
+        Returns False (nothing sent) if the entity or a current reading is missing."""
+        entities, _ = await cli.list_entities_services()
+        number = next((e for e in entities
+                       if isinstance(e, aioesphomeapi.NumberInfo) and e.object_id == "desk_height"), None)
+        if number is None:
+            print("No 'Desk height' number entity on the desk", file=sys.stderr)
+            return False
+
+        height = {}
+        seen = asyncio.Event()
+        def on_state(st):
+            if st.key == number.key and not st.missing_state and st.state == st.state:  # not NaN
+                height["now"] = st.state
+                seen.set()
+        cli.subscribe_states(on_state)
+
+        # The on-device move compares against the current height, so it must be known.
+        try:
+            await asyncio.wait_for(seen.wait(), 5)
+        except asyncio.TimeoutError:
+            print("Current desk height unknown", file=sys.stderr)
+            return False
+
+        print(f"Desk at {height['now']:.1f}, moving to {target:.1f}")
+        cli.number_command(number.key, float(target))
+        # Best effort: wait for it to arrive so the log shows where it ended up.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 60
+        while loop.time() < deadline and abs(height["now"] - target) > 0.5:
+            await asyncio.sleep(1)
+        print(f"Desk now at {height['now']:.1f}")
+        return True
 
     async def main():
         action = sys.argv[1] if len(sys.argv) > 1 else None
@@ -37,11 +74,16 @@ let
         cli = aioesphomeapi.APIClient(HOST, PORT, password="", noise_psk=PSK)
         try:
             await cli.connect(login=True)
-            result = cli.button_command(BUTTONS[action])
-            if asyncio.iscoroutine(result):
-                await result
-            print(f"Sent {action} command to desk")
-            await asyncio.sleep(1)
+            if action == "stand" and STAND_HEIGHT is not None and await go_to_height(cli, STAND_HEIGHT):
+                pass
+            else:
+                if action == "stand" and STAND_HEIGHT is not None:
+                    print("Falling back to the Stand preset", file=sys.stderr)
+                result = cli.button_command(BUTTONS[action])
+                if asyncio.iscoroutine(result):
+                    await result
+                print(f"Sent {action} command to desk")
+                await asyncio.sleep(1)
             await cli.disconnect()
         except Exception as e:
             print(f"Failed to send {action} command: {e}", file=sys.stderr)
