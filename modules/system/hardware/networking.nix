@@ -16,7 +16,7 @@
     networkmanagerapplet
     # Official Proton VPN app; it creates its WireGuard/OpenVPN tunnels through
     # NetworkManager and keeps the login in the Secret Service (gnome-keyring).
-    protonvpn-gui
+    unstable.protonvpn-gui # stable lags; Proton blocks old versions
   ];
   programs = {
     # Network diagnostics tool
