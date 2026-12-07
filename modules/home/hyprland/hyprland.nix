@@ -36,7 +36,6 @@ in
         "XDG_SESSION_TYPE,wayland"
         "XDG_SESSION_DESKTOP,Hyprland"
         "GDK_BACKEND,wayland,x11"
-        "GTK_IM_MODULE,wayland"
         "CLUTTER_BACKEND,wayland"
         "QT_QPA_PLATFORM,wayland;xcb"
         "QT_WAYLAND_DISABLE_WINDOWDECORATION,1"
