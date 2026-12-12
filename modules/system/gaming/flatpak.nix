@@ -19,6 +19,7 @@ let
     "io.github.limo_app.limo"
     "com.github.Matoking.protontricks"
     "org.kde.kdenlive"
+    "com.usebottles.bottles"
   ];
 
   # Apps shipped as GitHub release bundles rather than through Flathub. They are
@@ -85,10 +86,33 @@ let
         fi
       '') bundles}
 
-      # Amethyst needs the game library and Steam's flatpak data.
+      # Amethyst needs the game library and Steam's flatpak data. No access to
+      # the Flatpak service: that let it run any command on the host.
       flatpak override ${amethystId} \
         --filesystem=/mnt/game_disc \
-        --filesystem=/home/${username}/.var/app/com.valvesoftware.Steam
+        --filesystem=/home/${username}/.var/app/com.valvesoftware.Steam \
+        --no-talk-name=org.freedesktop.Flatpak
+
+      # ArtCraft launcher (GitHub bundle): same escape hatch removed.
+      if flatpak info ai.storyteller.artcraft-launcher >/dev/null 2>&1; then
+        flatpak override ai.storyteller.artcraft-launcher \
+          --no-talk-name=org.freedesktop.Flatpak
+      fi
+
+      # Bottles runs untrusted Windows programs, so its sandbox is cut down to
+      # its own data folder: no network (no phoning home, no exfiltration), no
+      # disk mounting over UDisks2, only the GPU, and the download folder
+      # read-only so installers can be opened but not altered. No input
+      # devices: /dev/input carries raw keyboard events, which an untrusted
+      # program must not read. (Costs gamepad support inside Bottles.)
+      # One-off network for downloading runners:
+      #   flatpak run --share=network com.usebottles.bottles
+      flatpak override com.usebottles.bottles \
+        --unshare=network \
+        --nodevice=all --nodevice=input --device=dri \
+        --nofilesystem='~/Games/umu' --nofilesystem=xdg-data/umu \
+        --system-no-talk-name=org.freedesktop.UDisks2 \
+        ${lib.optionalString config.jonkoi.torrent.enable "--filesystem=${config.jonkoi.torrent.dir}:ro"}
 
       flatpak update -y --noninteractive
     '';
@@ -109,6 +133,21 @@ in
         ExecStart = lib.getExe manageScript;
         # Flathub can be slow; don't let a stuck download hang the unit forever.
         TimeoutStartSec = "30min";
+        # Writes only the system installation; can't touch /home, the rest of
+        # the system, kernel modules/logs or the clock. Namespaces and
+        # CAP_SYS_ADMIN stay: Flatpak runs install triggers through bwrap.
+        ProtectSystem = "strict";
+        ReadWritePaths = [ "/var/lib/flatpak" ];
+        ProtectHome = "tmpfs";
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
       };
     };
   };

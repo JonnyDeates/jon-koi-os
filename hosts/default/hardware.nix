@@ -60,8 +60,9 @@
     device = "/dev/disk/by-uuid/EBB3-0EDE";
     fsType = "vfat";
     options = [
-      "fmask=0022"
-      "dmask=0022"
+      # Root-only: systemd-boot's random seed lives here and must stay secret.
+      "fmask=0077"
+      "dmask=0077"
     ];
   };
 

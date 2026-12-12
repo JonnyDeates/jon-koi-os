@@ -16,6 +16,10 @@ in
         package = pkgs.docker_29;
         # Socket-activated: the daemon starts on first use instead of at boot.
         enableOnBoot = false;
+        # Published ports ("5432:5432") bind to localhost unless a compose file
+        # names an address. Docker's own iptables rules bypass the NixOS
+        # firewall, so the default would otherwise put every container on the LAN.
+        daemon.settings.ip = "127.0.0.1";
       };
       environment.systemPackages = [ pkgs.docker-compose ];
     })

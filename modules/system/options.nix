@@ -35,6 +35,19 @@ in
     };
 
     vaultwarden.enable = mkEnableOption "the local Vaultwarden instance behind Caddy";
+    torrent = {
+      enable = mkEnableOption "the Transmission daemon, confined to the Proton VPN tunnel";
+      dir = mkOption {
+        type = types.str;
+        default = "/mnt/large_disc/Torrents";
+        description = "Where Transmission saves downloads (unfinished ones go in its .incomplete subfolder).";
+      };
+      vpnInterface = mkOption {
+        type = types.str;
+        default = "proton0";
+        description = "The Proton VPN tunnel interface. Transmission only runs while it exists and may only send traffic through it (besides lo).";
+      };
+    };
     printerMaintenance.enable = mkEnableOption "the twice-monthly Epson head-cleaning print";
     deskthing.enable = mkEnableOption "Spotify Car Thing (DeskThing) udev rules and USB reset";
   };

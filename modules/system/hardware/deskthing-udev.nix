@@ -25,6 +25,33 @@ let
   # will also be reset on each cycle.
   deskthingUsbBus = "usb5";
 
+  # Shared hardening for the two root helpers below: no network, read-only
+  # system, no kernel module/log/clock access, no new namespaces, and none of
+  # the root capabilities that reach beyond what they do.
+  sandbox = {
+    PrivateNetwork = true;
+    IPAddressDeny = "any";
+    RestrictAddressFamilies = [
+      "AF_UNIX"
+      "AF_NETLINK"
+    ];
+    ProtectSystem = "strict";
+    PrivateTmp = true;
+    ProtectKernelModules = true;
+    ProtectKernelLogs = true;
+    ProtectControlGroups = true;
+    ProtectClock = true;
+    ProtectHostname = true;
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    LockPersonality = true;
+    MemoryDenyWriteExecute = true;
+    NoNewPrivileges = true;
+    SystemCallArchitectures = "native";
+    CapabilityBoundingSet = "~CAP_SYS_ADMIN CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_PTRACE CAP_SYS_BOOT CAP_SYS_TIME CAP_NET_ADMIN CAP_BPF CAP_PERFMON CAP_MKNOD CAP_SYS_CHROOT CAP_LINUX_IMMUTABLE CAP_MAC_ADMIN CAP_MAC_OVERRIDE CAP_SYSLOG CAP_WAKE_ALARM";
+  };
+
   deskthingUsbResetScript = pkgs.writeShellScript "deskthing-usb-reset" ''
     # Give the kernel a moment to enumerate on its own.
     for i in $(seq 1 5); do
@@ -108,10 +135,14 @@ in
     # System-level oneshot service triggered by udev
     systemd.services.deskthing-udev-trigger = {
       description = "Trigger DeskThing user service on USB hotplug";
-      serviceConfig = {
+      serviceConfig = sandbox // {
         Type = "oneshot";
         RemainAfterExit = false;
         ExecStart = "${deskthingTriggerScript}";
+        # Root only to runuser into the user's manager; reads /run/user/<uid>.
+        ProtectHome = "read-only";
+        ProtectKernelTunables = true;
+        PrivateDevices = true;
       };
     };
 
@@ -121,11 +152,14 @@ in
     systemd.services.deskthing-usb-reset = {
       description = "Software-replug the Spotify Car Thing on boot";
       wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
+      serviceConfig = sandbox // {
         Type = "oneshot";
         RemainAfterExit = false;
         TimeoutStartSec = "90s";
         ExecStart = "${deskthingUsbResetScript}";
+        # Needs to write the xhci_hcd bind/unbind files in /sys and read
+        # /dev/bus/usb (lsusb), so /sys stays writable and devices visible.
+        ProtectHome = true;
       };
     };
   };

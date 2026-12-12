@@ -1,5 +1,7 @@
 {
   config,
+  lib,
+  pkgs,
   hostVars,
   palette,
   ...
@@ -68,14 +70,49 @@
     executable = true;
     text = ''
       #!/bin/sh
-      flatpak override --user \
-        --filesystem='/mnt/game_disc' \
-        --filesystem='${config.home.homeDirectory}/Documents/r2modman' \
-        --share=network \
-        com.valvesoftware.Steam
       exec flatpak run com.valvesoftware.Steam "$@"
     '';
   };
+
+  # Per-user Flatpak overrides, reset and reapplied on every activation so
+  # hand edits (Flatseal) don't accumulate. Applied here rather than in the
+  # Steam wrapper so they hold however the app is launched.
+  home.activation.flatpakUserOverrides = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+    let
+      flatpak = "${pkgs.flatpak}/bin/flatpak";
+      home = config.home.homeDirectory;
+    in
+    ''
+      if ${flatpak} info --user com.valvesoftware.Steam >/dev/null 2>&1 \
+         || ${flatpak} info --system com.valvesoftware.Steam >/dev/null 2>&1; then
+        # Steam: no raw session/system bus (that let anything Steam launches,
+        # Proton games included, act outside the sandbox) and no blanket /mnt
+        # (which reached the torrent folder): just the libraries, r2modman,
+        # desktop shortcuts, and the read-only Nix paths launch options use.
+        run ${flatpak} override --user --reset com.valvesoftware.Steam
+        run ${flatpak} override --user \
+          --nofilesystem=/mnt \
+          --filesystem=/mnt/game_disc \
+          --filesystem=/mnt/large_disc/SteamLibrary \
+          --filesystem=${home}/Documents/r2modman \
+          --filesystem=${home}/Documents/Games/r2modman \
+          --filesystem=xdg-config/r2modmanPlus-local \
+          --filesystem=${home}/.local/share/applications \
+          --filesystem=xdg-desktop \
+          --filesystem=/nix/store:ro \
+          --filesystem=/run/current-system:ro \
+          com.valvesoftware.Steam
+      fi
+
+      # Storyteller.ai apps (GitHub bundles, user installs): no access to the
+      # Flatpak service, which let them run any command on the host.
+      for app in ai.storyteller.artcraft-launcher ai.storyteller.filmcraft ai.storyteller.photocraft; do
+        if ${flatpak} info --user "$app" >/dev/null 2>&1; then
+          run ${flatpak} override --user --no-talk-name=org.freedesktop.Flatpak "$app"
+        fi
+      done
+    ''
+  );
 
   # Override Zed desktop entry to use zed-open (bypasses bwrap sandbox GPU issues)
   home.file.".local/share/applications/dev.zed.Zed.desktop".text = ''

@@ -3,6 +3,10 @@
 let
   composeDir = "${config.home.homeDirectory}/Documents/Github/infrastructure/Docker Compose";
   notify = "${pkgs.libnotify}/bin/notify-send";
+  # Not in the docker group (that would be passwordless root), so the launchers
+  # ask for the password through polkit. pkexec, not sudo: desktop entries have
+  # no terminal to prompt in.
+  docker = "/run/wrappers/bin/pkexec /run/current-system/sw/bin/docker";
 
   # Bring a compose project up; with a url, wait until it answers and open it in the browser.
   mkStart =
@@ -15,7 +19,7 @@ let
     pkgs.writeShellScriptBin name (
       ''
         set -e
-        docker compose -f "${compose}" up -d
+        ${docker} compose -f "${compose}" up -d
       ''
       + (
         if url == null then
@@ -31,7 +35,7 @@ let
               fi
               sleep 1
             done
-            ${notify} -u critical "${title}" "Didn't come up after 3 minutes. Check: docker compose -f '${compose}' logs"
+            ${notify} -u critical "${title}" "Didn't come up after 3 minutes. Check: sudo docker compose -f '${compose}' logs"
             exit 1
           ''
       )
@@ -44,7 +48,7 @@ let
       compose,
     }:
     pkgs.writeShellScriptBin name ''
-      docker compose -f "${compose}" down
+      ${docker} compose -f "${compose}" down
       ${notify} "${title}" "Stopped"
     '';
 

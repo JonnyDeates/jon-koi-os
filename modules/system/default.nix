@@ -14,6 +14,7 @@
     ./apps.nix
     ./nix-ld.nix
     ./vaultwarden.nix
+    ./torrent.nix
     ./printer-maintenance.nix
     ./remote-access.nix
   ];

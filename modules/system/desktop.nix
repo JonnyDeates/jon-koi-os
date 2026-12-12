@@ -36,7 +36,6 @@
     slurp # A selection tool for Wayland that lets you interactively select a region of the screen (often used in tandem with grim).
     file-roller # The default graphical archive manager for GNOME (often simply called “Archive Manager”), used to view and extract archive files.
     imv # A simple image viewer that works well on both Wayland and X11.
-    transmission_4-gtk # The GTK‑based graphical interface for Transmission, a BitTorrent client.
     mpv # A versatile media player capable of playing video and audio with high‑quality output and extensive format support.
     hyprpicker
     remmina # A remote desktop client that supports multiple protocols (such as RDP, VNC, and SSH) to access other computers.

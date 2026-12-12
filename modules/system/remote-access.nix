@@ -8,7 +8,6 @@
 # Remote access through the OpenVPN server on pfSense. VPN clients (iPad,
 # laptop) get an address in `vpnSubnet`, and pfSense routes them onto the LAN
 # without NAT, so traffic arrives on the LAN interface from that subnet. On top of that:
-#   - SSH (port 22, already enabled in core.nix)
 #   - wayvnc remote desktop of the Hyprland session (port 5900), allowed ONLY
 #     from the VPN subnet. wayvnc has no auth of its own here; the OpenVPN
 #     cert + login is the gate, so never open 5900 more widely.

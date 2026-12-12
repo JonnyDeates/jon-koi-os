@@ -22,8 +22,8 @@ in
       extraGroups = [
         "networkmanager"
         "wheel"
-        "docker"
-        "libvirtd"
+        # Not "docker" or "libvirtd": both are root without a password. Use
+        # `sudo docker`; virt-manager asks for the password through polkit.
         "scanner"
         "lp"
         "adbusers"

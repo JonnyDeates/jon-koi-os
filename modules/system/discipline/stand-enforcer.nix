@@ -1,6 +1,10 @@
 # Quarter-hourly 50% chance (at most once an hour, 09:00–17:59) of raising the
-# standing desk for 15 minutes through its ESPHome controller. Runs as root so
-# the desk key (LoadCredential) is never readable by the user.
+# standing desk for 15 minutes through its ESPHome controller.
+#
+# Two units: stand-enforcer (root, for notifications into the user's session,
+# no network) decides when; desk-control@{stand,sit} (throwaway DynamicUser,
+# network to the desk only) talks to the ESP32. The desk key is a credential of
+# desk-control only, so the user still can't read it.
 {
   config,
   lib,
@@ -15,6 +19,27 @@ let
     uid = config.users.users.${cfg.user}.uid;
   };
   python = pkgs.python312.withPackages (ps: [ ps.aioesphomeapi ]);
+
+  # Hardening shared by both units: read-only system, no kernel or clock
+  # changes, no new namespaces, and no root capabilities that could reach
+  # beyond the service (modules, raw devices, ptrace, mounts, firewall).
+  sandbox = {
+    ProtectSystem = "strict";
+    PrivateTmp = true;
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectKernelLogs = true;
+    ProtectControlGroups = true;
+    ProtectClock = true;
+    ProtectHostname = true;
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    LockPersonality = true;
+    NoNewPrivileges = true;
+    SystemCallArchitectures = "native";
+    CapabilityBoundingSet = "~CAP_SYS_ADMIN CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_PTRACE CAP_SYS_BOOT CAP_SYS_TIME CAP_NET_ADMIN CAP_BPF CAP_PERFMON CAP_MKNOD CAP_SYS_CHROOT CAP_LINUX_IMMUTABLE CAP_MAC_ADMIN CAP_MAC_OVERRIDE CAP_SYSLOG CAP_WAKE_ALARM";
+  };
 
   deskControl = pkgs.writeScript "desk-control" ''
     #!${python}/bin/python3
@@ -101,6 +126,7 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.util-linux
+      pkgs.systemd
       dlib.notify
       dlib.paused
     ];
@@ -134,9 +160,9 @@ let
 
       log "Roll was 0. STAND TIME!"
       discipline-notify normal "Stand Enforcer" "Standing break - 15 minutes" || true
-      ${deskControl} stand || log "WARNING: failed to send stand command"
+      systemctl start desk-control@stand.service || log "WARNING: failed to send stand command (journalctl -u desk-control@stand)"
       sleep 900
-      ${deskControl} sit || log "WARNING: failed to send sit command"
+      systemctl start desk-control@sit.service || log "WARNING: failed to send sit command (journalctl -u desk-control@sit)"
       discipline-notify normal "Stand Enforcer" "Standing break complete" || true
       log "Stand enforcement complete."
     '';
@@ -148,12 +174,45 @@ in
       description = "Random standing desk enforcement (50% chance, max once per hour, 9AM-5PM)";
       # Silent until the key has been provisioned on this machine.
       unitConfig.ConditionPathExists = scfg.pskFile;
-      serviceConfig = {
+      serviceConfig = sandbox // {
         Type = "oneshot";
         ExecStart = lib.getExe enforcer;
-        LoadCredential = [ "esphome-psk:${scfg.pskFile}" ];
         StateDirectory = "discipline/stand-enforcer";
         TimeoutStartSec = "1200";
+        # Root only to reach the user's session bus (runuser) and start
+        # desk-control; nothing here needs the network.
+        PrivateNetwork = true;
+        IPAddressDeny = "any";
+        RestrictAddressFamilies = [
+          "AF_UNIX"
+          "AF_NETLINK"
+        ];
+        # /run/user/<uid>/bus must stay reachable for notifications.
+        ProtectHome = "read-only";
+      };
+    };
+
+    # One desk command per run, as a throwaway user that can only reach the desk.
+    systemd.services."desk-control@" = {
+      description = "Send '%i' to the standing desk";
+      unitConfig.ConditionPathExists = scfg.pskFile;
+      serviceConfig = sandbox // {
+        Type = "oneshot";
+        ExecStart = "${deskControl} %i";
+        DynamicUser = true;
+        LoadCredential = [ "esphome-psk:${scfg.pskFile}" ];
+        TimeoutStartSec = "120";
+        ProtectHome = true;
+        PrivateDevices = true;
+        PrivateUsers = true;
+        CapabilityBoundingSet = "";
+        IPAddressDeny = "any";
+        IPAddressAllow = scfg.host;
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX" # asyncio's internal socketpair
+        ];
       };
     };
     systemd.timers.stand-enforcer = {

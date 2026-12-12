@@ -8,6 +8,17 @@
 {
   nixpkgs.config.allowUnfree = true;
 
+  # Kernel hardening that costs nothing on a desktop (gaming included).
+  boot.kernel.sysctl = {
+    # Ignore ICMPv6 redirects: a LAN host could use them to reroute traffic.
+    "net.ipv6.conf.all.accept_redirects" = 0;
+    "net.ipv6.conf.default.accept_redirects" = 0;
+    # Unprivileged programs can't autoload rarely used TTY line disciplines.
+    "dev.tty.ldisc_autoload" = 0;
+    # No swapping in a different kernel at runtime (one-way until reboot).
+    "kernel.kexec_load_disabled" = 1;
+  };
+
   # /tmp is wiped at boot (boot.tmp.cleanOnBoot in hosts/default/config.nix).
   # /var/lib/secrets holds root-only credentials that services load with
   # systemd LoadCredential= (never committed to this repo).
@@ -75,12 +86,9 @@
 
   services = {
     speechd.enable = true;
-    openssh = {
-      enable = true;
-      # Key-only login is enabled in a second step, after the device keys in
-      # hosts/default/users.nix have been tested. Until then password auth stays on.
-      settings.PermitRootLogin = "no";
-    };
+    # No inbound SSH: nothing logs in remotely over it (remote desktop is
+    # wayvnc over the VPN). The SSH client is unaffected.
+    openssh.enable = false;
     rpcbind.enable = false;
     nfs.server.enable = false;
   };

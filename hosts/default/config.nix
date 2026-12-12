@@ -68,6 +68,7 @@
       kubernetes.enable = true;
     };
     vaultwarden.enable = true;
+    torrent.enable = true; # Transmission daemon, VPN-only (web UI on :9091)
     printerMaintenance.enable = true;
     deskthing.enable = true;
   };
