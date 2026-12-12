@@ -158,10 +158,12 @@ let
         ${
           if cfg.steamBlocker.enable then
             ''
-              printf '%s\n' "Mon–Thu: 06:00 – 17:00" "Fri:     06:00 – 13:00" "Sat–Sun: free"
-                      if steam_blocked_now; then echo "Right now: blocked"; else echo "Right now: free"; fi''
+              echo "Blocks Mon–Thu 06–17, Fri 06–13"
+                      if ! steam_blocker_on; then echo "Right now: off"
+                      elif steam_blocked_now; then echo "Right now: blocked (can't switch off until the block ends)"
+                      else echo "Right now: free"; fi''
           else
-            ''echo "Steam blocker: off"''
+            ''echo "Steam blocker: not installed"''
         }
         exit 0
         ;;

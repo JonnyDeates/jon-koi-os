@@ -1,7 +1,12 @@
-{ ... }:
+{ pkgs, ... }:
 
-# Idle daemon as a systemd user service (hypridle.service), so system-settings
-# and the idlestart/idlestop aliases can actually toggle it.
+# Idle daemon as a systemd user service (hypridle.service). Each listener goes
+# through idle-ctl, which checks the auto-lock / screen-off / sleep / hibernate
+# switches set from system-settings (the idlestart/idlestop aliases still stop
+# the whole daemon).
+let
+  idle-ctl = "${pkgs.jonkoi.idle-ctl}/bin/idle-ctl";
+in
 {
   services.hypridle = {
     enable = true;
@@ -13,23 +18,22 @@
         # `idleinhibit` window rules for fullscreen windows and Steam games.
         ignore_dbus_inhibit = false;
         ignore_wayland_inhibit = false;
-        before_sleep_cmd = "loginctl lock-session"; # lock before suspend
+        before_sleep_cmd = "${idle-ctl} lock"; # lock before suspend, if auto-lock is on
         after_sleep_cmd = "hyprctl dispatch dpms on"; # avoid pressing a key twice to wake the display
       };
       listener = [
         {
           timeout = 600; # 10 min idle: lock
-          on-timeout = "loginctl lock-session";
+          on-timeout = "${idle-ctl} lock";
         }
         {
-          timeout = 1800;
-          on-timeout = "hyprctl dispatch dpms off";
+          timeout = 1800; # 30 min: displays off
+          on-timeout = "${idle-ctl} screen-off";
           on-resume = "hyprctl dispatch dpms on";
         }
         {
-          timeout = 2700;
-          # discipline-paused exits 0 in away mode: stay awake for remote access
-          on-timeout = "discipline-paused || systemctl suspend";
+          timeout = 2700; # 45 min: suspend, hibernate, or suspend-then-hibernate
+          on-timeout = "${idle-ctl} sleep";
         }
       ];
     };

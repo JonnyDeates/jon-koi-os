@@ -35,10 +35,14 @@ let
         """Drive the desk to `target` via its "Desk height" number entity.
         Returns False (nothing sent) if the entity or a current reading is missing."""
         entities, _ = await cli.list_entities_services()
+        # Newer ESPHome firmware no longer sends object_id, so match on the name too.
         number = next((e for e in entities
-                       if isinstance(e, aioesphomeapi.NumberInfo) and e.object_id == "desk_height"), None)
+                       if isinstance(e, aioesphomeapi.NumberInfo)
+                       and (e.object_id == "desk_height" or e.name.lower() == "desk height")), None)
         if number is None:
-            print("No 'Desk height' number entity on the desk", file=sys.stderr)
+            print("No 'Desk height' number entity on the desk; numbers it has: "
+                  + ", ".join(f"{e.name!r} (object_id {e.object_id!r})" for e in entities
+                              if isinstance(e, aioesphomeapi.NumberInfo)), file=sys.stderr)
             return False
 
         height = {}

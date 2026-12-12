@@ -171,7 +171,7 @@ in
         '';
       };
     };
-    steamBlocker.enable = mkEnableOption "killing game launchers during weekday work hours";
+    steamBlocker.enable = mkEnableOption "the game blocker (weekday work hours), switched on/off at runtime with `steam-blocker` or system-settings";
   };
 
   config = lib.mkIf cfg.enable {

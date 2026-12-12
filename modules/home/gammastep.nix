@@ -1,110 +1,138 @@
 {
   pkgs,
   config,
+  palette,
   ...
 }:
 
 let
   configPath = "${config.home.homeDirectory}/.config/gammastep/config_mutable.ini";
+  p = palette;
 
   # --- THE GUI SCRIPT ---
-  gammaGui = pkgs.writeShellScriptBin "gamma-gui" ''
-        CONFIG_FILE="${configPath}"
+  # yad dialog in the same style as system-settings (shared pkgs/yad-css.nix).
+  gammaGui = pkgs.writeShellApplication {
+    name = "gamma-gui";
+    runtimeInputs = with pkgs; [
+      yad
+      libnotify
+      gnugrep
+      coreutils
+      procps
+    ];
+    text = ''
+          export GTK_THEME=Adwaita:dark
+          CONFIG_FILE="${configPath}"
 
-        # 1. Read Status
-        if systemctl --user is-active --quiet gammastep; then
+          # 1. Read status
+          if systemctl --user is-active --quiet gammastep; then
             CUR_ENABLED="TRUE"
-        else
+          else
             CUR_ENABLED="FALSE"
-        fi
+          fi
 
-        # Defaults
-        DEF_TEMP=2500
-        DEF_BRIGHT=0.7
-        DEF_DAWN="06:00-07:00"
-        DEF_DUSK="18:00-20:00"
+          # Defaults
+          DEF_TEMP=2500
+          DEF_BRIGHT=0.7
+          DEF_DAWN="06:00-07:00"
+          DEF_DUSK="18:00-20:00"
 
-        # Read existing values
-        if [ -f "$CONFIG_FILE" ]; then
-            CUR_TEMP=$(grep "temp-night" "$CONFIG_FILE" | cut -d'=' -f2)
-            CUR_BRIGHT=$(grep "brightness-night" "$CONFIG_FILE" | cut -d'=' -f2)
-            CUR_DAWN=$(grep "dawn-time" "$CONFIG_FILE" | cut -d'=' -f2)
-            CUR_DUSK=$(grep "dusk-time" "$CONFIG_FILE" | cut -d'=' -f2)
-        fi
+          # Read existing values
+          get() { grep "^$1=" "$CONFIG_FILE" 2>/dev/null | cut -d'=' -f2 || true; }
+          CUR_TEMP=$(get temp-night)
+          CUR_BRIGHT=$(get brightness-night)
+          CUR_DAWN=$(get dawn-time)
+          CUR_DUSK=$(get dusk-time)
+          : "''${CUR_TEMP:=$DEF_TEMP}"
+          : "''${CUR_BRIGHT:=$DEF_BRIGHT}"
+          : "''${CUR_DAWN:=$DEF_DAWN}"
+          : "''${CUR_DUSK:=$DEF_DUSK}"
 
-        : ''${CUR_TEMP:=$DEF_TEMP}
-        : ''${CUR_BRIGHT:=$DEF_BRIGHT}
-        : ''${CUR_DAWN:=$DEF_DAWN}
-        : ''${CUR_DUSK:=$DEF_DUSK}
+          # Section heading (pango markup), with a gap above all but the first.
+          section() {
+            local gap=""
+            if [ "''${2:-}" != first ]; then gap='<span size="6pt"> </span>
+      '; fi
+            printf '%s<span foreground="${p.koi}" weight="bold">%s</span>' "$gap" "$1"
+          }
+          dim() { printf '<span foreground="${p.subtle}">%s</span>' "$1"; }
 
-        # 2. Launch YAD GUI
-        # We use NUM (Numeric) fields with explicit ranges: VAL!MIN..MAX!STEP(!PRECISION)
-        OUTPUT=$(${pkgs.yad}/bin/yad --title="Gammastep Control" \
-            --window-icon="preferences-system" \
-            --center --width=350 --fixed \
+          # 2. Dialog. NUM fields take VAL!MIN..MAX!STEP(!PRECISION).
+          # Save is 0 (even codes print the form), Cancel 1, Escape 252.
+          rc=0
+          OUTPUT=$(yad --title="Night Light" \
+            --window-icon=weather-clear-night \
+            --center --width=420 --fixed --borders=18 \
+            --css="${pkgs.jonkoi.yad-css}" \
             --form \
-            --field="Enable Service:CHK" "$CUR_ENABLED" \
-            --field="Night Temp (K):NUM" "$CUR_TEMP!1000..25000!50" \
-            --field="Night Brightness:NUM" "$CUR_BRIGHT!0.1..1.0!0.05!2" \
-            --field="Dawn Time (HH:MM-HH:MM):TXT" "$CUR_DAWN" \
-            --field="Dusk Time (HH:MM-HH:MM):TXT" "$CUR_DUSK" \
-            --button="Cancel:1" \
-            --button="Save:0")
+            --field="$(section "󰖔  Night Light" first)
+      $(dim "Warmer, dimmer screen between dusk and dawn"):LBL" "" \
+            --field="Turn on night light:CHK" "$CUR_ENABLED" \
+            --field="$(section "󰌁  Colour"):LBL" "" \
+            --field="Temperature (K):NUM" "$CUR_TEMP!1000..25000!50" \
+            --field="Brightness:NUM" "$CUR_BRIGHT!0.1..1.0!0.05!2" \
+            --field="$(section "󰥔  Schedule")
+      $(dim "Fades in over each range, as HH:MM-HH:MM"):LBL" "" \
+            --field="Dawn" "$CUR_DAWN" \
+            --field="Dusk" "$CUR_DUSK" \
+            --buttons-layout=end \
+            --button="󰆓  Save:0" \
+            --button="Cancel:1") || rc=$?
+          [ "$rc" -eq 0 ] || exit 0
 
-        EXIT_CODE=$?
+          # Labels print empty fields: _ skips them.
+          IFS='|' read -r _ ENABLED _ NEW_TEMP NEW_BRIGHT _ NEW_DAWN NEW_DUSK _ <<< "$OUTPUT"
 
-        if [ $EXIT_CODE -ne 0 ]; then
-            exit 0
-        fi
+          # 3. Sanity checks: gammastep refuses to start on a bad value.
+          NEW_TEMP=''${NEW_TEMP%.*} # yad may print decimals
+          if [ -z "$NEW_TEMP" ] || [ "$NEW_TEMP" -lt 1000 ]; then NEW_TEMP=1000; fi
+          NEW_BRIGHT=''${NEW_BRIGHT/,/.} # locales with decimal commas
+          range='^[0-2][0-9]:[0-5][0-9]-[0-2][0-9]:[0-5][0-9]$'
+          for which in DAWN DUSK; do
+            new="NEW_$which" cur="CUR_$which"
+            if ! [[ ''${!new} =~ $range ]]; then
+              notify-send "Night Light" "Ignored ''${which,,} time \"''${!new}\" (use HH:MM-HH:MM); kept ''${!cur}." -i dialog-warning
+              printf -v "$new" '%s' "''${!cur}"
+            fi
+          done
 
-        # Read output
-        IFS='|' read -r ENABLED NEW_TEMP NEW_BRIGHT NEW_DAWN NEW_DUSK JUNK <<< "$OUTPUT"
+          # 4. Write config
+          mkdir -p "$(dirname "$CONFIG_FILE")"
+          cat > "$CONFIG_FILE" <<EOF
+      [general]
+      temp-day=6500
+      temp-night=$NEW_TEMP
+      brightness-day=1.0
+      brightness-night=$NEW_BRIGHT
+      gamma-day=1.0
+      gamma-night=1.0
+      dawn-time=$NEW_DAWN
+      dusk-time=$NEW_DUSK
+      adjustment-method=wayland
+      location-provider=manual
 
-        # 3. SANITY CHECK (The fix for the crash)
-        # Ensure NEW_TEMP is an integer and at least 1000
-        NEW_TEMP=''${NEW_TEMP%.*} # Remove decimals if any
-        if [ -z "$NEW_TEMP" ] || [ "$NEW_TEMP" -lt 1000 ]; then
-            NEW_TEMP=1000
-        fi
+      [manual]
+      lat=30.633
+      lon=-97.678
+      EOF
 
-        # 4. Write Config
-        mkdir -p "$(dirname "$CONFIG_FILE")"
-        cat > "$CONFIG_FILE" <<EOF
-    [general]
-    temp-day=6500
-    temp-night=$NEW_TEMP
-    brightness-day=1.0
-    brightness-night=$NEW_BRIGHT
-    gamma-day=1.0
-    gamma-night=1.0
-    dawn-time=$NEW_DAWN
-    dusk-time=$NEW_DUSK
-    adjustment-method=wayland
-    location-provider=manual
-
-    [manual]
-    lat=30.633
-    lon=-97.678
-    EOF
-
-        # 5. Apply State
-        if [ "$ENABLED" == "TRUE" ]; then
-            systemctl --user stop gammastep
-            systemctl --user start gammastep
-
+          # 5. Apply state
+          if [ "$ENABLED" = "TRUE" ]; then
+            systemctl --user restart gammastep
             sleep 0.5
             if systemctl --user is-active --quiet gammastep; then
-                 ${pkgs.libnotify}/bin/notify-send "Gammastep" "Active: ''${NEW_TEMP}K" -i weather-clear-night
+              notify-send "Night Light" "On: ''${NEW_TEMP}K" -i weather-clear-night
             else
-                 ${pkgs.libnotify}/bin/notify-send "Gammastep" "Failed! Check logs." -i dialog-error
+              notify-send "Night Light" "Failed to start. Check: journalctl --user -u gammastep" -i dialog-error
             fi
-        else
+          else
             systemctl --user stop gammastep
-            ${pkgs.libnotify}/bin/notify-send "Gammastep" "Service Stopped" -i weather-clear
-        fi
-        # Tell waybar's gamma module to refresh (it listens on SIGRTMIN+8 instead of polling).
-        pkill -RTMIN+8 waybar || true
-  '';
+            notify-send "Night Light" "Off" -i weather-clear
+          fi
+          # Tell waybar's gamma module to refresh (it listens on SIGRTMIN+8 instead of polling).
+          pkill -RTMIN+8 waybar || true
+    '';
+  };
 
   # --- THE START SCRIPT ---
   # Only creates default config if missing, does NOT launch GUI (prevents hanging)

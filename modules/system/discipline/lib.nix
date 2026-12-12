@@ -127,7 +127,9 @@ rec {
       [ "$h" -ge "$WINDOW_START_HOUR" ] || [ "$h" -lt "$WINDOW_END_HOUR" ]
     }
     schedule_description() { printf '%s\n' ${lib.escapeShellArgs descLines}; }
-    # Steam blocker hours: Mon–Thu 06:00–17:00, Fri 06:00–13:00.
+    # Steam blocker: armed while this root-owned flag exists (steam-blocker-helper);
+    # it then blocks Mon–Thu 06:00–17:00, Fri 06:00–13:00.
+    steam_blocker_on() { [ -e "$DISCIPLINE_STATE_DIR/steam-blocker-on" ]; }
     steam_blocked_now() {
       local d h
       d=$(date +%u)

@@ -43,6 +43,11 @@
     cpuFreqGovernor = "performance";
     powertop.enable = false;
   };
+  # With both the idle "sleep" and "hibernate" switches on (system-settings),
+  # idle-ctl uses suspend-then-hibernate: suspend, then hibernate after this long.
+  systemd.sleep.extraConfig = ''
+    HibernateDelaySec=2h
+  '';
 
   environment.variables = {
     HSA_OVERRIDE_GFX_VERSION = "11.0.0";
@@ -71,7 +76,7 @@
   discipline = {
     enable = true;
     pauseUntil = null; # e.g. "2026-12-24 12:00" for away mode
-    steamBlocker.enable = false;
+    steamBlocker.enable = true; # installed; switch it on/off from system-settings
   };
 
   # This value determines the NixOS release from which the default

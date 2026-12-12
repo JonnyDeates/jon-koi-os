@@ -5,6 +5,7 @@
 {
   home.packages = with pkgs.jonkoi; [
     emoji-picker
+    idle-ctl
     list-hypr-bindings
     rofi-launcher
     screenshootin

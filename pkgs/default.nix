@@ -4,6 +4,8 @@
 { pkgs, hostVars }:
 {
   emoji-picker = pkgs.callPackage ./emoji-picker.nix { };
+  idle-ctl = pkgs.callPackage ./idle-ctl.nix { };
+  yad-css = pkgs.callPackage ./yad-css.nix { };
   openclaude = pkgs.callPackage ./openclaude/package.nix { };
   list-hypr-bindings = pkgs.callPackage ./list-hypr-bindings.nix {
     binds = import ../modules/home/hyprland/binds.nix { inherit (hostVars) terminal browser; };
