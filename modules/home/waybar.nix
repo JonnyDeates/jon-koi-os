@@ -12,12 +12,12 @@ let
   textColor = "black";
 
   # A lightweight script just for the icon/tooltip in Waybar
-  # logic is now handled by the main gamma-gui script
+  # logic is handled by the night-light dialog (night-light.nix)
   gammaWaybarModule = pkgs.writeShellScriptBin "gamma-waybar" ''
-    if systemctl --user is-active gammastep >/dev/null; then
-        echo '{"text": "", "tooltip": "Gamma is ON", "class": "active"}'
+    if systemctl --user is-active hyprsunset >/dev/null; then
+        echo '{"text": "", "tooltip": "Night light is ON", "class": "active"}'
     else
-        echo '{"text": "", "tooltip": "Gamma is OFF", "class": "inactive"}'
+        echo '{"text": "", "tooltip": "Night light is OFF", "class": "inactive"}'
     fi
   '';
 
@@ -112,7 +112,7 @@ with lib;
               ""
             ];
           };
-          on-click = "sleep 0.1 && pavucontrol";
+          on-click = "sleep 0.1 && pwvucontrol";
         };
         "custom/exit" = {
           tooltip = false;
@@ -138,13 +138,13 @@ with lib;
         "custom/gamma_toggle" = {
           return-type = "json";
           exec = "${gammaWaybarModule}/bin/gamma-waybar";
-          # Refresh on SIGRTMIN+8 (sent by gamma-gui and the gammastart/gammastop aliases) instead of polling.
+          # Refresh on SIGRTMIN+8 (sent by night-light and the gammastart/gammastop aliases) instead of polling.
           signal = 8;
           interval = "once";
-          # Left click opens the GUI we created in gammastep.nix
-          on-click = "gamma-gui";
+          # Left click opens the Night Light dialog (night-light.nix)
+          on-click = "night-light";
           # Right click can be a quick toggle if you want (optional)
-          on-click-right = "gamma-gui";
+          on-click-right = "night-light";
           format = "{}";
           tooltip = true;
         };

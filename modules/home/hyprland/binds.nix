@@ -69,7 +69,7 @@ in
   (exec super "W" browser "Web browser")
   (exec super "E" "emopicker9000" "Emoji picker")
   (exec super "S" "screenshootin" "Screenshot a region")
-  (exec super "D" "discord" "Discord")
+  (exec super "D" "vesktop" "Discord (Vesktop)")
   (exec super "O" "obs" "OBS")
   (exec super "C" "hyprpicker -a" "Colour picker")
   (exec superShift "G" "godot4-mono" "Godot")

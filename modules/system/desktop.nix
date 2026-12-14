@@ -29,7 +29,6 @@
   environment.systemPackages = with pkgs; [
     mangohud # An overlay for Vulkan and DirectX applications that shows real‑time performance metrics (e.g., FPS, CPU/GPU usage) while gaming.
     wl-clipboard # A command‑line utility for accessing the Wayland clipboard (copying and pasting) in scripts or terminal sessions.
-    vipsdisp # Tiny image viewer with libvips
     swappy # A tool for annotating screenshots, often used in Wayland environments to quickly mark up images.
     yad # “Yet Another Dialog”—a tool that creates simple graphical dialog boxes from shell scripts.
     grim # A screenshot utility for Wayland compositors—it captures the screen (or a region) and outputs an image.
@@ -42,13 +41,6 @@
   ];
 
   services = {
-    xserver = {
-      enable = true;
-      xkb = {
-        layout = "us";
-        variant = "";
-      };
-    };
     libinput.enable = true;
     gvfs.enable = true;
     gnome.gnome-keyring.enable = true;

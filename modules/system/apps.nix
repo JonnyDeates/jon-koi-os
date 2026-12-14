@@ -6,7 +6,7 @@
 
   environment.systemPackages = with pkgs; [
     brave
-    discord
+    vesktop # Discord client: native Wayland, PipeWire screen-share
     obs-studio
     audacity
     r2modman
@@ -19,7 +19,7 @@
     blender
     antimicrox
     spotify
-    libreoffice-qt
+    libreoffice # GTK build, matches the rest of the desktop
     hunspell # Spell check for libreoffice
     prismlauncher
     claude-code
@@ -30,7 +30,6 @@
     material-maker
     inkscape
     upscayl
-    popsicle
   ];
   programs = {
     java.enable = true;

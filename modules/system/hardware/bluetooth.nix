@@ -3,10 +3,6 @@
   ...
 }:
 {
-  environment.systemPackages = with pkgs; [
-    blueman
-  ];
-
   boot.extraModprobeConfig = ''
     options bluetooth disable_ertm=1
 

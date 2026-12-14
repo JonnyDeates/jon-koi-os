@@ -82,7 +82,7 @@ in
         "float, title:blueman-manager"
         "float, title:swayimg"
         "float, title:vlc"
-        "float, title:pavucontrol"
+        "float, class:^(com.saivert.pwvucontrol)$"
         "float, title:nwg-look"
         "float, title:^(lot-map)$"
         "size 520 500, title:^(lot-map)$"

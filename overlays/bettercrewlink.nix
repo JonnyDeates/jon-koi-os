@@ -2,10 +2,10 @@ final: prev: {
   bettercrewlink =
     let
       pname = "bettercrewlink";
-      version = "3.1.4";
+      version = "3.2.2";
       src = prev.fetchurl {
         url = "https://github.com/OhMyGuus/BetterCrewLink/releases/download/v${version}/Better-CrewLink-${version}.AppImage";
-        hash = "sha256-6OCYC/A8emhD8SFvUVZl9WubKUwHPCgQh4cowvPgV4c=";
+        hash = "sha256-QDhm1mv7O2sAcH8X4GnEek7Fxz/UX59Gzh7i8YVocAA=";
       };
       appimageContents = prev.appimageTools.extract { inherit pname version src; };
     in

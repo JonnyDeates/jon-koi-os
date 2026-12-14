@@ -13,7 +13,7 @@
     ./emoji.nix
     ./swaync.nix
     ./waybar.nix
-    ./gammastep.nix
+    ./night-light.nix
     ./session.nix
     ./deskthing.nix
     ./docker-apps.nix
