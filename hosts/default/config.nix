@@ -44,9 +44,13 @@
 
   powerManagement = {
     enable = true;
-    cpuFreqGovernor = "performance";
+    # amd-pstate-epp: "powersave" still boosts to full clocks under load; it
+    # only lets idle cores drop. power-profiles-daemon picks the EPP (default
+    # balanced), and gamemode switches to "performance" while a game runs.
+    cpuFreqGovernor = "powersave";
     powertop.enable = false;
   };
+  services.power-profiles-daemon.enable = true; # Balanced / Performance / Power Saver
   # With both the idle "sleep" and "hibernate" switches on (system-settings),
   # idle-ctl uses suspend-then-hibernate: suspend, then hibernate after this long.
   systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
