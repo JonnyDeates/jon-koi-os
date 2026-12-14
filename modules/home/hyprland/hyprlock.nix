@@ -25,7 +25,7 @@ let
     {
       text = "Log out";
       icon = ../wlogout/logout.png;
-      cmd = "hyprctl dispatch exit";
+      cmd = "hyprctl dispatch 'hl.dsp.exit()'";
       x = 100;
     }
     {

@@ -69,7 +69,7 @@ writeShellApplication {
         if is_on lock; then loginctl lock-session; fi
         ;;
       screen-off)
-        if is_on screen; then hyprctl dispatch dpms off; fi
+        if is_on screen; then hyprctl dispatch 'hl.dsp.dpms({ action = "off" })'; fi
         ;;
       sleep)
         # discipline-paused exits 0 in away mode: stay awake for remote access

@@ -22,7 +22,7 @@ let
     sleep 5
     # closewindow sends a close signal (not SIGKILL), so DeskThing's own
     # minimise-to-tray handler runs instead of the process dying.
-    ${pkgs.hyprland}/bin/hyprctl dispatch closewindow "class:^(deskthing)$"
+    ${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.window.close({ window = "class:^(deskthing)$" })'
   '';
 
   prepareAdb = pkgs.writeShellScript "deskthing-prepare-adb" ''

@@ -19,7 +19,7 @@ in
         ignore_dbus_inhibit = false;
         ignore_wayland_inhibit = false;
         before_sleep_cmd = "${idle-ctl} lock"; # lock before suspend, if auto-lock is on
-        after_sleep_cmd = "hyprctl dispatch dpms on"; # avoid pressing a key twice to wake the display
+        after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'"; # avoid pressing a key twice to wake the display
       };
       listener = [
         {
@@ -29,7 +29,7 @@ in
         {
           timeout = 1800; # 30 min: displays off
           on-timeout = "${idle-ctl} screen-off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-resume = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
         }
         {
           timeout = 2700; # 45 min: suspend, hibernate, or suspend-then-hibernate
