@@ -33,6 +33,10 @@ in
       package = pkgs.transmission_4; # stateVersion predates 25.11, so no default
       openPeerPorts = false;
       openRPCPort = false;
+      # RPC needs a password: any local process (flatpaks share the host
+      # network) could otherwise set script-torrent-done-filename and run
+      # commands as transmission. File (root, 0600): {"rpc-password": "..."}
+      credentialsFile = "/var/lib/secrets/transmission-rpc.json";
       # The module bind-mounts the download folders into the daemon's sandbox,
       # so their parents may stay private; the user is in the transmission group.
       downloadDirPermissions = "775";
@@ -41,6 +45,8 @@ in
         # Unfinished files on the same disk, so completion is a rename, not a copy.
         incomplete-dir = "${cfg.dir}/.incomplete";
         umask = "002"; # group-writable files so the desktop user can move/delete them
+        rpc-authentication-required = true;
+        rpc-username = "jonkoi";
         rpc-bind-address = "127.0.0.1";
         rpc-whitelist = "127.0.0.1,::1";
         rpc-host-whitelist-enabled = true;

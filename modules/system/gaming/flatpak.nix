@@ -29,11 +29,13 @@ let
       id = "io.github.Amethyst.ModManager";
       version = "2.6.3";
       url = "https://github.com/ChrisDKN/Amethyst-Mod-Manager/releases/download/v2.6.3/AmethystModManager.flatpak";
+      sha256 = "872c202fb7da1ed357ed4ad1047000386cd4a753f8d0f3ebe2de10b3db7115e0";
     }
     {
       id = "ai.storyteller.artcraft-launcher";
       version = "0.20.7";
       url = "https://github.com/storytold/craft-launcher/releases/download/v0.20.7/artcraft-launcher-0.20.7-linux-x86_64.flatpak";
+      sha256 = "d42dc4a77a04542fd22be19a9a6cc5ad7aec9eb8eb0f68ad53071325d9cad045";
     }
   ];
 
@@ -82,6 +84,8 @@ let
         if ! flatpak info ${b.id} >/dev/null 2>&1; then
           echo "Installing ${b.id} ${b.version}."
           curl -fL -o "$tmp/bundle.flatpak" ${lib.escapeShellArg b.url}
+          # Refuse a release asset that was swapped after we pinned it.
+          echo "${b.sha256}  $tmp/bundle.flatpak" | sha256sum -c -
           flatpak install -y --noninteractive --bundle "$tmp/bundle.flatpak"
         fi
       '') bundles}

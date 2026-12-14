@@ -42,9 +42,6 @@
   ] (_: hostVars.locale);
 
   programs = {
-    # Allows file systems in userspace
-    fuse.userAllowOther = true;
-
     # Modern release of the GNU Privacy Guard, a GPL OpenPGP implementation
     gnupg.agent = {
       enable = true;
@@ -75,6 +72,7 @@
     nixfmt # The official Nix formatter (RFC 166 style).
     android-tools # adb/fastboot (programs.adb was removed in 26.11)
     nixd # Nix language server (used by Zed/VSCode Nix extensions for completion, diagnostics, go-to-def).
+    yt-dlp # ytMP4/ytMP3 aliases (replaced a root docker image)
     ffmpeg # A comprehensive multimedia framework for recording, converting, and streaming audio and video.
     inxi # A command‑line tool that displays detailed system information about your hardware and software configuration.
     usbutils # A set of utilities (like lsusb) for listing and interacting with USB devices connected to your computer.
@@ -94,6 +92,7 @@
 
   # Security / Polkit
   security.rtkit.enable = true;
+  security.sudo.execWheelOnly = true; # sudo binary only executable by wheel
   security.polkit.enable = true;
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {

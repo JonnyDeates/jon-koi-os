@@ -14,7 +14,7 @@ in
   users.groups.adbusers = { };
   users.users = {
     "${username}" = {
-      homeMode = "755";
+      homeMode = "700"; # service accounts (transmission, caddy, ...) stay out
       isNormalUser = true;
       # Fixed so system services can address /run/user/<uid> without guessing.
       uid = 1000;

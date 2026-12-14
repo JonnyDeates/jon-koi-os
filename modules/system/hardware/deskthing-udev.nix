@@ -125,9 +125,15 @@ in
 {
   config = lib.mkIf config.jonkoi.deskthing.enable {
     # udev rules for Spotify Car Thing (Superbird)
+    # Car Thing: access for the logged-in seat user only (1d6b is the generic
+    # Linux Foundation ID, so 0666 would hand any USB gadget to every account).
+    # In a package as 70-*.rules: uaccess must be tagged before 73-seat-late.
+    services.udev.packages = [
+      (pkgs.writeTextDir "lib/udev/rules.d/70-deskthing.rules" ''
+        SUBSYSTEM=="usb", ATTR{idVendor}=="1d6b", ATTR{idProduct}=="1014", TAG+="uaccess"
+      '')
+    ];
     services.udev.extraRules = ''
-      # Grant plugdev group access to Car Thing
-      SUBSYSTEM=="usb", ATTR{idVendor}=="1d6b", ATTR{idProduct}=="1014", MODE="0666", GROUP="plugdev"
       # Trigger DeskThing service restart on hotplug
       ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1d6b", ATTR{idProduct}=="1014", TAG+="systemd", ENV{SYSTEMD_WANTS}+="deskthing-udev-trigger.service"
     '';

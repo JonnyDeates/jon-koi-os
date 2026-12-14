@@ -20,6 +20,11 @@
 
     services.caddy = {
       enable = true;
+      # No admin API: on 127.0.0.1:2019 any local process could rewrite the
+      # proxy (e.g. point https://localhost at a fake vault). Config changes
+      # restart caddy instead of reloading through the API.
+      globalConfig = "admin off";
+      enableReload = false;
       virtualHosts."localhost".extraConfig = ''
         bind 127.0.0.1
         tls internal

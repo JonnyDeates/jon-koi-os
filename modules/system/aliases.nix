@@ -47,7 +47,7 @@ in
     h = "helm";
     kctx = "kubectx";
     kns = "kubens";
-    ytMP4 = "sudo docker run --rm -i -e PGID=$(id -g) -e PUID=$(id -u) -v ~/Videos:/workdir:rw ghcr.io/mikenye/docker-youtube-dl:latest -t mp4 -k ";
-    ytMP3 = "sudo docker run --rm -i -e PGID=$(id -g) -e PUID=$(id -u) -v ~/Music:/workdir:rw ghcr.io/mikenye/docker-youtube-dl:latest -t mp3 -k ";
+    ytMP4 = "yt-dlp -P ~/Videos -t mp4";
+    ytMP3 = "yt-dlp -P ~/Music -t mp3";
   };
 }

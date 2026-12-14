@@ -28,7 +28,7 @@
       General = {
         Privacy = "device";
         ControllerMode = "dual";
-        JustWorksRepairing = "always";
+        JustWorksRepairing = "confirm"; # "always" let a spoofed paired device re-pair silently
         Class = "0x000100";
         FastConnectable = "true";
         Experimental = "true";
