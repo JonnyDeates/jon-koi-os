@@ -21,6 +21,26 @@ let
     fi
   '';
 
+  # Click the clock: a calendar popup right away (the hover tooltip waits for
+  # GTK's delay). Clicking again, or clicking elsewhere, closes it. Placed
+  # under the clock by a window rule in hyprland.nix (title jonkoi-calendar).
+  calendarCss = pkgs.writeText "jonkoi-calendar.css" ''
+    @import url("${pkgs.jonkoi.yad-css}");
+    calendar { padding: 6px; }
+    calendar:selected {
+      background-color: ${palette.koi};
+      color: ${palette.black};
+      border-radius: 6px;
+    }
+    calendar.header { color: ${palette.koi}; }
+  '';
+  clockCalendar = pkgs.writeShellScript "clock-calendar" ''
+    ${pkgs.procps}/bin/pkill -f -- "--title=jonkoi-calendar" && exit 0
+    GTK_THEME=Adwaita:dark exec ${pkgs.yad}/bin/yad --calendar --title=jonkoi-calendar \
+      --undecorated --no-buttons --close-on-unfocus --borders=10 \
+      --css=${calendarCss} >/dev/null
+  '';
+
   inherit (hostVars) clock24h;
 in
 with lib;
@@ -71,6 +91,11 @@ with lib;
           format = if clock24h == true then " {:L%H:%M}" else " {:L%I:%M %p}";
           tooltip = true;
           tooltip-format = "<big>{:%A, %d.%B %Y }</big>\n<tt><small>{calendar}</small></tt>";
+          calendar = {
+            mode = "month";
+            format.today = "<span color='${palette.koi}'><b><u>{}</u></b></span>";
+          };
+          on-click = "${clockCalendar}";
         };
         "hyprland/window" = {
           max-length = 22;

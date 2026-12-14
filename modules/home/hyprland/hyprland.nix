@@ -390,6 +390,12 @@ in
         # 0.57 honours it, and a maximized window won't tile, float or move
         # between monitors. Same rule as Hyprland's default config.
         (rule { class = ".*"; } { suppress_event = "maximize"; })
+        # Waybar clock's calendar popup (waybar.nix): float it under the clock.
+        (rule { title = "^(jonkoi-calendar)$"; } {
+          float = true;
+          pin = true;
+          move = "monitor_w-346 46"; # popup is ~334px wide; 12px from the edge
+        })
         (rule { title = "steam"; } { center = true; })
         (rule { title = "nm-connection-editor"; } { float = true; })
         (rule { title = "blueman-manager"; } { float = true; })
