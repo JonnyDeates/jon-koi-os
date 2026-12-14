@@ -15,7 +15,8 @@ rec {
   flakePath = "/home/jonkoi/jon-koi-os";
 
   # Monitors. `primary` gets the lock screen, VNC and login focus; `preview`
-  # is where the space-wallpaper previews render.
+  # is where the space-wallpaper previews render. An optional `layout`
+  # overrides the default (dwindle) for every workspace on that monitor.
   monitors = [
     {
       name = "DP-1";
@@ -37,6 +38,7 @@ rec {
       position = "auto-left";
       scale = 2;
       transform = 3;
+      layout = "scrolling"; # portrait: windows stack vertically and scroll
     }
   ];
   monitorNames = map (m: m.name) monitors;

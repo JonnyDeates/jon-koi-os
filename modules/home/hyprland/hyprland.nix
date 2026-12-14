@@ -230,6 +230,7 @@ in
           rounding = 10;
           blur = {
             enabled = true;
+            variant = "frost"; # frosted glass (0.57 blur variants)
             size = 5;
             passes = 2;
             new_optimizations = true;
@@ -238,6 +239,8 @@ in
         };
 
         dwindle.preserve_split = true;
+        # Only used where a workspace rule picks scrolling (see workspace_rule).
+        scrolling.direction = "down";
       };
 
       gesture = {
@@ -362,6 +365,12 @@ in
               bezier = "wind";
             }
           ];
+
+      # Per-monitor layouts from hostVars.monitors (m[NAME] = workspaces on NAME).
+      workspace_rule = map (m: {
+        workspace = "m[${m.name}]";
+        inherit (m) layout;
+      }) (builtins.filter (m: m ? layout) hostVars.monitors);
 
       window_rule = [
         (rule { title = "steam"; } { center = true; })
