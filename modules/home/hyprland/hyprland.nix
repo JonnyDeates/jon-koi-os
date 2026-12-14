@@ -378,6 +378,11 @@ in
           match.namespace = "^(logout_dialog)$"; # wlogout
           blur = true;
         }
+        {
+          match.namespace = "^(rofi)$"; # launcher, window switcher, emoji, web search
+          blur = true;
+          ignore_alpha = 0.0; # blur only under rofi's pixels, so the rounded corners stay round
+        }
       ];
 
       window_rule = [

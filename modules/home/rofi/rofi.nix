@@ -46,7 +46,8 @@
             border = mkLiteral "2px";
             border-color = "@border-color";
             border-radius = mkLiteral "20px";
-            background-color = mkLiteral "@bg";
+            # See-through tint; Hyprland frosts what is behind (layer_rule in hyprland.nix).
+            background-color = mkLiteral "rgba(0, 0, 0, 0.55)";
           };
           "mainbox" = {
             padding = mkLiteral "15px";
