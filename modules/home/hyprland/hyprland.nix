@@ -372,6 +372,14 @@ in
         inherit (m) layout;
       }) (builtins.filter (m: m ? layout) hostVars.monitors);
 
+      # Layer surfaces are only blurred when a rule asks for it (frost variant).
+      layer_rule = [
+        {
+          match.namespace = "^(logout_dialog)$"; # wlogout
+          blur = true;
+        }
+      ];
+
       window_rule = [
         # Ignore apps asking to be maximized (kitty does on launch): Hyprland
         # 0.57 honours it, and a maximized window won't tile, float or move
