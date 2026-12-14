@@ -11,7 +11,7 @@
 
   # Logitech receiver (MX Vertical)
   hardware.logitech.wireless.enable = true;
-  hardware.logitech.wireless.enableGraphical = true;
+  programs.solaar.enable = true; # was hardware.logitech.wireless.enableGraphical
 
   hardware.ledger.enable = true;
 

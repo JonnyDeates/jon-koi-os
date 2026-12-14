@@ -12,7 +12,7 @@
     r2modman
     bettercrewlink
     keymapp
-    trilium-next-server
+    trilium-server
     ledger-live-desktop
     prusa-slicer
     bambu-studio

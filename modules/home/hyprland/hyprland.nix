@@ -23,6 +23,7 @@ in
 
   wayland.windowManager.hyprland = {
     enable = true;
+    configType = "hyprlang"; # HM 26.11 defaults to lua
     xwayland.enable = true;
     systemd = {
       enable = true;

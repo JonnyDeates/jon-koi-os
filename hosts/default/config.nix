@@ -45,9 +45,7 @@
   };
   # With both the idle "sleep" and "hibernate" switches on (system-settings),
   # idle-ctl uses suspend-then-hibernate: suspend, then hibernate after this long.
-  systemd.sleep.extraConfig = ''
-    HibernateDelaySec=2h
-  '';
+  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
   environment.variables = {
     HSA_OVERRIDE_GFX_VERSION = "11.0.0";

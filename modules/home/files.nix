@@ -35,6 +35,7 @@
     userDirs = {
       enable = true;
       createDirectories = true;
+      setSessionVariables = true; # XDG_*_DIR; default flipped to false in HM 26.11
     };
     mimeApps = {
       enable = true;

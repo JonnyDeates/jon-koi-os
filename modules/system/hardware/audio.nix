@@ -14,6 +14,7 @@
     mbrola
     # Multi‑language voice files for mbrola.
     mbrola-voices
+    pipewire.jack # pw-jack wrapper for the odd JACK-only app
   ];
   services = {
     pulseaudio.enable = false;
@@ -22,7 +23,7 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
+      # No jack.enable: it sets a global LD_LIBRARY_PATH. Run JACK apps via pw-jack.
 
       # The attribute name here becomes a file in wireplumber.conf.d/, so the
       # bluez section has to be nested under it (not used as the file name).

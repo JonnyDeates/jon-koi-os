@@ -16,19 +16,19 @@
       libGL
       libglvnd
 
-      xorg.libX11
-      xorg.libXcursor
-      xorg.libXext
-      xorg.libXi
-      xorg.libXrandr
-      xorg.libXrender
-      xorg.libXtst
-      xorg.libXxf86vm
-      xorg.libXcomposite
-      xorg.libXdamage
-      xorg.libXfixes
-      xorg.libxcb
-      xorg.libxkbfile
+      libx11
+      libxcursor
+      libxext
+      libxi
+      libxrandr
+      libxrender
+      libxtst
+      libxxf86vm
+      libxcomposite
+      libxdamage
+      libxfixes
+      libxcb
+      libxkbfile
 
       alsa-lib
       libpulseaudio

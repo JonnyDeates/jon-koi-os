@@ -7,7 +7,7 @@ final: prev: {
         url = "https://github.com/OhMyGuus/BetterCrewLink/releases/download/v${version}/Better-CrewLink-${version}.AppImage";
         hash = "sha256-6OCYC/A8emhD8SFvUVZl9WubKUwHPCgQh4cowvPgV4c=";
       };
-      appimageContents = prev.appimageTools.extractType2 { inherit pname version src; };
+      appimageContents = prev.appimageTools.extract { inherit pname version src; };
     in
     prev.appimageTools.wrapType2 {
       inherit pname version src;

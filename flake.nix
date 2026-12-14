@@ -2,9 +2,9 @@
   description = "JonKoiOS";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager/release-25.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # NUR: the space wallpaper comes from it (nur.repos.jonnydeates), so this
     # config runs exactly what NUR users get.
@@ -31,13 +31,9 @@
           inherit (prev) config;
           system = prev.stdenv.hostPlatform.system;
         };
-        inherit (final.unstable)
-          bambu-studio
-          r2modman
-          claude-code
-          blender
-          godot_4-mono # 4.7.2, matches the Steam Audio fork
-          ;
+        # 26.11 stable matches unstable for everything else (checked
+        # 2026-12-14); claude-code ships near-daily, so it tracks unstable.
+        inherit (final.unstable) claude-code;
       };
     in
     {
