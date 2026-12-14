@@ -80,6 +80,7 @@ in
 
   # Window management
   (dispatch super "Q" "killactive" "" "Close focused window")
+  (dispatch superShift "Q" "forcekillactive" "" "Force kill focused window")
   (dispatch super "P" "pseudo" "" "Pseudo tiling")
   (dispatch superShift "I" "togglesplit" "" "Toggle split direction")
   (dispatch super "F" "fullscreen" "" "Toggle fullscreen")
