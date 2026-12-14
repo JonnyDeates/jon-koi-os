@@ -391,7 +391,7 @@ in
         # between monitors. Same rule as Hyprland's default config.
         (rule { class = ".*"; } { suppress_event = "maximize"; })
         # Waybar clock's calendar popup (waybar.nix): float it under the clock.
-        (rule { title = "^(jonkoi-calendar)$"; } {
+        (rule { class = "^(gsimplecal)$"; } {
           float = true;
           pin = true;
           move = "monitor_w-346 46"; # popup is ~334px wide; 12px from the edge

@@ -21,30 +21,47 @@ let
     fi
   '';
 
-  # Click the clock: a calendar popup right away (the hover tooltip waits for
-  # GTK's delay). Clicking again, or clicking elsewhere, closes it. Placed
-  # under the clock by a window rule in hyprland.nix (title jonkoi-calendar).
-  calendarCss = pkgs.writeText "jonkoi-calendar.css" ''
-    @import url("${pkgs.jonkoi.yad-css}");
-    calendar { padding: 6px; }
-    calendar:selected {
-      background-color: ${palette.koi};
-      color: ${palette.black};
-      border-radius: 6px;
-    }
-    calendar.header { color: ${palette.koi}; }
-  '';
-  clockCalendar = pkgs.writeShellScript "clock-calendar" ''
-    ${pkgs.procps}/bin/pkill -f -- "--title=jonkoi-calendar" && exit 0
-    GTK_THEME=Adwaita:dark exec ${pkgs.yad}/bin/yad --calendar --title=jonkoi-calendar \
-      --undecorated --no-buttons --close-on-unfocus --borders=10 \
-      --css=${calendarCss} >/dev/null
-  '';
-
   inherit (hostVars) clock24h;
 in
 with lib;
 {
+  # Clock click popup: gsimplecal. It marks today only while today's month is
+  # shown (re-marked on every month change), and GTK gives marked days the
+  # :active state, so CSS colours today alone. The selected day number carries
+  # over between months, so it is left unstyled. Placed under the clock by a
+  # window rule in hyprland.nix.
+  xdg.configFile."gsimplecal/config".text = ''
+    show_calendar = 1
+    show_timezones = 0
+    mark_today = 1
+    show_week_numbers = 0
+    close_on_unfocus = 1
+    mainwindow_decorated = 0
+    mainwindow_keep_above = 1
+    mainwindow_skip_taskbar = 1
+  '';
+  gtk.gtk3.extraCss = ''
+    #gsimplecal { background-color: ${palette.base}; padding: 8px; }
+    #gsimplecal calendar {
+      background-color: ${palette.base};
+      color: ${palette.text};
+      font-family: "${palette.font}";
+      padding: 6px;
+    }
+    #gsimplecal calendar.header { color: ${palette.koi}; }
+    #gsimplecal calendar:selected { background-color: transparent; color: ${palette.text}; }
+    #gsimplecal calendar:active,
+    #gsimplecal calendar:selected:active {
+      color: ${palette.koi};
+      font-weight: bold;
+    }
+    #gsimplecal calendar:selected:active {
+      background-color: ${palette.koi};
+      color: ${palette.base};
+      border-radius: 6px;
+    }
+  '';
+
   # Configure & Theme Waybar
   # Keep retrying instead of hitting systemd's start limit while the compositor is down (e.g. after a Hyprland crash)
   systemd.user.services.waybar = {
@@ -95,7 +112,8 @@ with lib;
             mode = "month";
             format.today = "<span color='${palette.koi}'><b><u>{}</u></b></span>";
           };
-          on-click = "${clockCalendar}";
+          # gsimplecal popup (configured below); running it again closes it.
+          on-click = "${pkgs.gsimplecal}/bin/gsimplecal";
         };
         "hyprland/window" = {
           max-length = 22;
