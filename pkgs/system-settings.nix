@@ -25,7 +25,7 @@ writeShellApplication {
 
     # Labels are pango markup: escape what comes from other commands.
     esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
-    dim() { printf '<span foreground="${p.subtle}">%s</span>' "$1"; }
+    dim() { printf '<span foreground="${p.text}">%s</span>' "$1"; }
     # Section heading plus its body; a small gap above every section but the
     # first (FIRST is cleared in the main shell, since section runs in $(...)).
     FIRST=1

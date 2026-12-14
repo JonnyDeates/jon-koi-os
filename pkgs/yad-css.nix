@@ -58,7 +58,7 @@ writeText "jonkoi-yad.css" ''
   entry selection, spinbutton selection { background-color: ${p.koi}; color: ${p.base}; }
   spinbutton button {
     background-color: transparent;
-    color: ${p.subtle};
+    color: ${p.text};
     border: none;
     border-left: 1px solid ${p.overlay};
     border-radius: 0;
@@ -104,14 +104,14 @@ writeText "jonkoi-yad.css" ''
   }
   treeview.view header button {
     background-color: ${p.base};
-    color: ${p.muted};
+    color: ${p.text};
     font-weight: bold;
     border: none;
     border-bottom: 1px solid ${p.overlay};
     border-radius: 0;
     padding: 4px 8px 8px 8px;
   }
-  treeview.view header button:hover { background-color: ${p.base}; color: ${p.subtle}; }
+  treeview.view header button:hover { background-color: ${p.base}; color: ${p.text}; }
   /* type-to-search popup */
   treeview.view + entry, window.popup entry { border-color: ${p.koi}; }
   scrollbar { background-color: transparent; border: none; }
@@ -126,5 +126,5 @@ writeText "jonkoi-yad.css" ''
   /* timeout indicator */
   progressbar trough { background-color: ${p.surface}; border: none; min-height: 3px; border-radius: 3px; }
   progressbar progress { background-color: ${p.koi}; border: none; min-height: 3px; border-radius: 3px; }
-  progressbar text { color: ${p.muted}; }
+  progressbar text { color: ${p.text}; }
 ''

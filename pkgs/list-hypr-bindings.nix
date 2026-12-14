@@ -39,8 +39,8 @@ let
     XF86AudioNext = "NEXT";
     XF86AudioPrev = "PREV";
   };
-  # Keys in koi blue with dimmed "+" joins; commands dimmed.
-  plus = ''<span foreground="${p.muted}"> + </span>'';
+  # Keys in koi blue; "+" joins and commands in plain text (grey was unreadable on frosted glass).
+  plus = ''<span foreground="${p.text}"> + </span>'';
   keyLabel =
     b:
     ''<span foreground="${p.koi}" weight="bold">''
@@ -48,7 +48,7 @@ let
       map lib.escapeXML (map modLabel b.mods ++ [ (keyNames.${b.key} or (lib.toUpper b.key)) ])
     )
     + "</span>";
-  dim = s: ''<span foreground="${p.subtle}">${lib.escapeXML s}</span>'';
+  dim = s: ''<span foreground="${p.text}">${lib.escapeXML s}</span>'';
   command = b: if b.dispatcher == "exec" then b.arg else "${b.dispatcher} ${b.arg or ""}";
   rows = builtins.filter (b: b.cheat or true) binds;
   row =
@@ -59,7 +59,7 @@ let
       (dim (command b))
     ];
   header = ''<span foreground="${p.koi}" weight="bold" size="large">󰌌  Keybindings</span>
-<span foreground="${p.subtle}">${superGlyph}  is Super / Caps Lock  ·  type to search  ·  Esc to close</span>'';
+<span foreground="${p.text}">${superGlyph}  is Super / Caps Lock  ·  type to search  ·  Esc to close</span>'';
 in
 writeShellApplication {
   name = "list-hypr-bindings";

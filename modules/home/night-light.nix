@@ -70,7 +70,7 @@ let
       '; fi
             printf '%s<span foreground="${p.koi}" weight="bold">%s</span>' "$gap" "$1"
           }
-          dim() { printf '<span foreground="${p.subtle}">%s</span>' "$1"; }
+          dim() { printf '<span foreground="${p.text}">%s</span>' "$1"; }
 
           # NUM fields take VAL!MIN..MAX!STEP(!PRECISION).
           # Save is 0 (even codes print the form), Cancel 1, Escape 252.
