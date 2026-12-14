@@ -41,9 +41,9 @@ with lib;
     mainwindow_skip_taskbar = 1
   '';
   gtk.gtk3.extraCss = ''
-    #gsimplecal { background-color: ${palette.base}; padding: 8px; }
+    #gsimplecal { background-color: alpha(${palette.base}, 0.6); padding: 8px; }
     #gsimplecal calendar {
-      background-color: ${palette.base};
+      background-color: transparent;
       color: ${palette.text};
       font-family: "${palette.font}";
       padding: 6px;

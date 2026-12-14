@@ -39,7 +39,7 @@
         title = {
           text = "Notification Center";
           clear-all-button = true;
-          button-text = "\udb80\uddb4 Clear All";
+          button-text = "󰆴 Clear All";
         };
         dnd = {
           text = "Do Not Disturb";
@@ -53,7 +53,7 @@
           image-radius = 7;
         };
         volume = {
-          label = "\udb81\udd7e";
+          label = "󰕾";
         };
       };
     };
@@ -65,7 +65,7 @@
       .control-center .notification-row:focus,
       .control-center .notification-row:hover {
         opacity: 0.9;
-        background: ${palette.base}
+        background: alpha(${palette.base}, 0.35)
       }
       .notification-row {
         outline: none;
@@ -78,7 +78,7 @@
         margin: 0px;
       }
       .notification-content {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.7);
         padding: 10px;
         border-radius: 5px;
         border: 2px solid ${palette.iris};
@@ -124,17 +124,17 @@
       }
       .notification-action:first-child {
         border-bottom-left-radius: 10px;
-        background: ${palette.base}
+        background: alpha(${palette.base}, 0.35)
       }
       .notification-action:last-child {
         border-bottom-right-radius: 10px;
-        background: ${palette.base}
+        background: alpha(${palette.base}, 0.35)
       }
       .inline-reply {
         margin-top: 8px
       }
       .inline-reply-entry {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         color: ${palette.text};
         caret-color: ${palette.text};
         border: 1px solid ${palette.gold};
@@ -142,7 +142,7 @@
       }
       .inline-reply-button {
         margin-left: 4px;
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         border: 1px solid ${palette.gold};
         border-radius: 5px;
         color: ${palette.text}
@@ -153,7 +153,7 @@
         border: 1px solid transparent
       }
       .inline-reply-button:hover {
-        background: ${palette.base}
+        background: alpha(${palette.base}, 0.35)
       }
       .body-image {
         margin-top: 6px;
@@ -183,7 +183,7 @@
         text-shadow: none
       }
       .control-center {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.55); /* frosted: layer_rule in hyprland.nix */
         border: 2px solid ${palette.foam};
         border-radius: 5px;
       }
@@ -201,7 +201,7 @@
       }
       .widget-title {
         color: ${palette.pine};
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         padding: 5px 10px;
         margin: 10px 10px 5px 10px;
         font-size: 1.5rem;
@@ -211,7 +211,7 @@
         font-size: 1rem;
         color: ${palette.text};
         text-shadow: none;
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         box-shadow: none;
         border-radius: 5px;
       }
@@ -220,7 +220,7 @@
         color: ${palette.base};
       }
       .widget-dnd {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         padding: 5px 10px;
         margin: 10px 10px 5px 10px;
         border-radius: 5px;
@@ -237,11 +237,11 @@
         border: 1px solid ${palette.love};
       }
       .widget-dnd>switch slider {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         border-radius: 5px
       }
       .widget-dnd>switch:checked slider {
-        background: ${palette.base};
+        background: alpha(${palette.base}, 0.35);
         border-radius: 5px
       }
       .widget-label {

@@ -9,12 +9,15 @@ let
   p = import ../modules/home/palette.nix;
 in
 writeText "jonkoi-yad.css" ''
+  /* See-through tint; Hyprland frosts what is behind (blur variant frost).
+     Only the window is tinted so the inner boxes don't stack the alpha. */
+  dialog, dialog > box, .dialog-vbox { background-color: transparent; }
   window, window.background, dialog, dialog > box, .dialog-vbox {
-    background-color: ${p.base};
     color: ${p.text};
     font-family: "${p.font}";
     font-size: ${toString p.fontSize}pt;
   }
+  window, window.background { background-color: alpha(${p.base}, 0.6); }
   label { color: ${p.text}; }
   *:focus { outline: none; }
 

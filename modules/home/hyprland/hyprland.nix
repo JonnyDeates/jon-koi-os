@@ -383,6 +383,11 @@ in
           blur = true;
           ignore_alpha = 0.0; # blur only under rofi's pixels, so the rounded corners stay round
         }
+        {
+          match.namespace = "^(swaync-control-center|swaync-notification-window)$";
+          blur = true;
+          ignore_alpha = 0.0;
+        }
       ];
 
       window_rule = [
