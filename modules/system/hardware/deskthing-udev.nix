@@ -53,14 +53,11 @@ let
   };
 
   deskthingUsbResetScript = pkgs.writeShellScript "deskthing-usb-reset" ''
-    # Give the kernel a moment to enumerate on its own.
-    for i in $(seq 1 5); do
-      if ${pkgs.usbutils}/bin/lsusb -d 1d6b:1014 > /dev/null 2>&1; then
-        echo "deskthing-usb-reset: device already present, no cycle needed"
-        exit 0
-      fi
-      sleep 2
-    done
+    # Runs 30 s after boot (timer), so the kernel has already had its chance.
+    if ${pkgs.usbutils}/bin/lsusb -d 1d6b:1014 > /dev/null 2>&1; then
+      echo "deskthing-usb-reset: device already present, no cycle needed"
+      exit 0
+    fi
 
     USB_PATH=$(${pkgs.coreutils}/bin/readlink -f /sys/bus/usb/devices/${deskthingUsbBus} 2>/dev/null)
     if [ -z "$USB_PATH" ]; then
@@ -83,12 +80,12 @@ let
     echo "deskthing-usb-reset: rebinding xhci_hcd to $XHCI_PCI"
     echo "$XHCI_PCI" > /sys/bus/pci/drivers/xhci_hcd/bind
 
-    for i in $(seq 1 20); do
+    for i in $(seq 1 10); do
       if ${pkgs.usbutils}/bin/lsusb -d 1d6b:1014 > /dev/null 2>&1; then
         echo "deskthing-usb-reset: device enumerated after xhci rebind"
         exit 0
       fi
-      sleep 2
+      sleep 1
     done
 
     echo "deskthing-usb-reset: device still missing after xhci rebind (cable issue?)"
@@ -153,11 +150,14 @@ in
     };
 
     # Boot-time software "replug" so the Car Thing enumerates without manual
-    # intervention. (No longer ordered before graphical.target or after the
-    # deprecated udev-settle: that could hold the boot up for its 90 s timeout.)
+    # intervention. Started by a timer 30 s after boot: as a multi-user.target
+    # dependency the target waited for it (up to ~53 s when the device was absent).
+    systemd.timers.deskthing-usb-reset = {
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnBootSec = "30s";
+    };
     systemd.services.deskthing-usb-reset = {
       description = "Software-replug the Spotify Car Thing on boot";
-      wantedBy = [ "multi-user.target" ];
       serviceConfig = sandbox // {
         Type = "oneshot";
         RemainAfterExit = false;

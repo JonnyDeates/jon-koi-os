@@ -127,9 +127,18 @@ in
     services.flatpak.enable = true;
     environment.systemPackages = [ pkgs.flatpak-builder ];
 
+    # Daily and 5 min after boot instead of every boot as a multi-user.target
+    # dependency (it held up the boot ~5 s, doing network work).
+    systemd.timers.flatpak-managed = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5min";
+        OnUnitActiveSec = "1d";
+      };
+    };
+
     systemd.services.flatpak-managed = {
       description = "Install, prune and update the declared Flatpaks";
-      wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       serviceConfig = {

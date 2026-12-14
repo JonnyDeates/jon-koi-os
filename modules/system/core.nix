@@ -110,11 +110,12 @@
       }
     })
   '';
-  # adb needs no sudo: programs.adb.enable + the adbusers group grant device
-  # access. (A former NOPASSWD+SETENV rule for adb was removed; SETENV lets the
-  # caller carry arbitrary environment into a root process.)
+  # adb needs no sudo: systemd's uaccess rules grant the logged-in user device
+  # access (programs.adb was removed in 26.11; android-tools is installed).
+  # (A former NOPASSWD+SETENV rule for adb was removed; SETENV lets the caller
+  # carry arbitrary environment into a root process.)
 
-  # Optimization settings and garbage collection automation
+  # Optimization settings
   nix = {
     settings = {
       download-buffer-size = 52428800;
@@ -122,16 +123,42 @@
         "nix-command"
         "flakes"
       ];
+      # Up to 6 builds x 6 threads. The default (auto jobs x all cores) let a
+      # local build like bambu-studio run 24 jobs of 24 threads each.
+      max-jobs = 6;
+      cores = 6;
     };
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 7d";
-    };
-    # Deduplicate the store weekly instead of on every build.
+    # Builds and gc yield to everything else (no stutter while gaming).
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
+    # Deduplicate the store weekly instead of on every build. Midday, not
+    # Monday 00:00: the machine is off at night, so Persistent= made it catch
+    # up right at login.
     optimise = {
       automatic = true;
-      dates = [ "weekly" ];
+      dates = [ "Mon 12:00" ];
     };
   };
+
+  # Garbage collection through nh instead of nix.gc: nix-collect-garbage as
+  # root only expired system generations, so 189 home-manager generations
+  # (~45 GiB) piled up. nh clean expires every profile, user ones included.
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "Mon 12:30";
+      extraArgs = "--keep-since 7d --keep 5";
+    };
+  };
+
+  # Default cap was ~4 GiB; 500 MiB is weeks of logs here.
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
+  # Only needed for mobile-broadband modems; none here.
+  networking.modemmanager.enable = false;
+
+  # Nothing at boot needs the network up first (caddy/vaultwarden are
+  # 127.0.0.1-only; flatpak-managed is on a timer). Saves ~8 s of boot.
+  systemd.services.NetworkManager-wait-online.enable = false;
 }

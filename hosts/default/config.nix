@@ -28,7 +28,11 @@
     # hibernate failed with "resume= is not populated".
     resumeDevice = "/dev/disk/by-uuid/a56d2645-af86-4b76-9a7e-1d6b45464c3e";
     # Bootloader.
-    loader.systemd-boot.enable = true;
+    loader.systemd-boot = {
+      enable = true;
+      configurationLimit = 10; # keeps the ESP and boot menu small
+    };
+    loader.timeout = 1; # hold Space during boot for the menu
     loader.efi.canTouchEfiVariables = true;
     # /tmp stays on disk and is wiped at boot
     tmp = {

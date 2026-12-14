@@ -126,12 +126,12 @@ in
 
     systemd.services.steam-blocker = unit "Kill game launchers during weekday work hours";
     systemd.timers.steam-blocker =
-      timer "Game blocker, every 5 min during work hours" "*-*-* 06..16:00/5:00"
+      timer "Game blocker, every 5 min during work hours" "Mon..Fri *-*-* 06..16:00/5:00"
         "steam-blocker.service";
     # Watchdog: still culls launched games within a minute if the main timer is masked.
     systemd.services.steam-guard = unit "Watchdog: kill game launchers if the main blocker was defeated";
     systemd.timers.steam-guard =
-      timer "Game blocker watchdog, every minute during work hours" "*-*-* 06..16:*:00"
+      timer "Game blocker watchdog, every minute during work hours" "Mon..Fri *-*-* 06..16:*:00"
         "steam-guard.service";
   };
 }
