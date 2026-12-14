@@ -75,6 +75,8 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
+              # A stale *.backup would otherwise make the next collision fail activation.
+              home-manager.overwriteBackup = true;
               home-manager.users.${username} = import ./hosts/${host}/home.nix;
             }
           ];
