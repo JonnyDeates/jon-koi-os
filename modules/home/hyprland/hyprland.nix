@@ -373,6 +373,10 @@ in
       }) (builtins.filter (m: m ? layout) hostVars.monitors);
 
       window_rule = [
+        # Ignore apps asking to be maximized (kitty does on launch): Hyprland
+        # 0.57 honours it, and a maximized window won't tile, float or move
+        # between monitors. Same rule as Hyprland's default config.
+        (rule { class = ".*"; } { suppress_event = "maximize"; })
         (rule { title = "steam"; } { center = true; })
         (rule { title = "nm-connection-editor"; } { float = true; })
         (rule { title = "blueman-manager"; } { float = true; })
