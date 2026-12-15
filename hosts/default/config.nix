@@ -82,7 +82,8 @@
   # Nightly shutdown, stand breaks, rebuild guard (modules/system/discipline).
   discipline = {
     enable = true;
-    pauseUntil = null; # e.g. "2026-12-24 12:00" for away mode
+    pauseUntil = "2026-12-15 09:00"; # one night off (game build overnight); set back to null after
+    # pauseUntil = null; # e.g. "2026-12-24 12:00" for away mode
     steamBlocker.enable = true; # installed; switch it on/off from system-settings
   };
 
