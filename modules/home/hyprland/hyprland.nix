@@ -189,12 +189,13 @@ in
           col = {
             active_border = {
               colors = [
-                (palette.hypr palette.love)
-                (palette.hypr palette.foam)
+                # Fallback; the koi theme overrides these (extraConfig in koi-theme/)
+                (palette.hypr palette.hex.love)
+                (palette.hypr palette.hex.foam)
               ];
               angle = 45;
             };
-            inactive_border = palette.hypr palette.surface;
+            inactive_border = palette.hypr palette.hex.surface;
           };
         };
 

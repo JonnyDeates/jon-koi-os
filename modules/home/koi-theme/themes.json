@@ -1,0 +1,518 @@
+{
+  "Asagi": {
+    "blurb": "Blue net-patterned scales over an orange-red belly",
+    "harmony": "complementary",
+    "fish": [
+      "#a9c0d6",
+      "#5b7fa6",
+      "#e0603a"
+    ],
+    "colors": {
+      "base": "#022233",
+      "surface": "#192932",
+      "overlay": "#1b313d",
+      "highlight": "#3a505e",
+      "muted": "#6a7e8a",
+      "subtle": "#b2c0c9",
+      "text": "#e6f4fe",
+      "accent": "#ffa566",
+      "accent2": "#5abdf2",
+      "pine": "#b66b31",
+      "deep": "#80430e"
+    }
+  },
+  "Kohaku": {
+    "blurb": "Snow-white body with bold red patches",
+    "harmony": "complementary",
+    "fish": [
+      "#f7f4ef",
+      "#c8102e"
+    ],
+    "colors": {
+      "base": "#2a1b19",
+      "surface": "#2b2524",
+      "overlay": "#342b2b",
+      "highlight": "#5f4643",
+      "muted": "#8b7471",
+      "subtle": "#cab9b7",
+      "text": "#ffedeb",
+      "accent": "#ffa098",
+      "accent2": "#31c7d5",
+      "pine": "#bd615b",
+      "deep": "#863b37"
+    }
+  },
+  "Sanke": {
+    "blurb": "White body, red patches and small black accents",
+    "harmony": "split-complementary",
+    "fish": [
+      "#f7f4ef",
+      "#c8102e",
+      "#1b1b1b"
+    ],
+    "colors": {
+      "base": "#2a1b19",
+      "surface": "#2b2524",
+      "overlay": "#342b2b",
+      "highlight": "#5f4643",
+      "muted": "#8b7471",
+      "subtle": "#cab9b7",
+      "text": "#ffedeb",
+      "accent": "#ffa098",
+      "accent2": "#4acaad",
+      "pine": "#bd615b",
+      "deep": "#863b37"
+    }
+  },
+  "Showa": {
+    "blurb": "Black body wrapped in red and white",
+    "harmony": "complementary",
+    "fish": [
+      "#1b1b1b",
+      "#c8102e",
+      "#f7f4ef"
+    ],
+    "colors": {
+      "base": "#2d1916",
+      "surface": "#2f2321",
+      "overlay": "#392927",
+      "highlight": "#5d4743",
+      "muted": "#8b7470",
+      "subtle": "#cab9b6",
+      "text": "#ffedea",
+      "accent": "#ffa191",
+      "accent2": "#4dc4d7",
+      "pine": "#b86659",
+      "deep": "#813f35"
+    }
+  },
+  "Kin Showa": {
+    "blurb": "A Showa with a metallic, coppery sheen",
+    "harmony": "complementary",
+    "fish": [
+      "#2a2420",
+      "#d4572a",
+      "#e8d9b0"
+    ],
+    "colors": {
+      "base": "#2f190b",
+      "surface": "#31231b",
+      "overlay": "#3b291f",
+      "highlight": "#5d483c",
+      "muted": "#8a766b",
+      "subtle": "#c9bab3",
+      "text": "#feeee6",
+      "accent": "#ffa571",
+      "accent2": "#51bfee",
+      "pine": "#b86838",
+      "deep": "#824116"
+    }
+  },
+  "Bekko": {
+    "blurb": "Plain white body with black stepping-stone spots",
+    "harmony": "monochromatic",
+    "fish": [
+      "#f4f1ea",
+      "#f4f1ea",
+      "#1f1f1f"
+    ],
+    "colors": {
+      "base": "#221f19",
+      "surface": "#282623",
+      "overlay": "#302e29",
+      "highlight": "#4f4d48",
+      "muted": "#837966",
+      "subtle": "#c4bdb0",
+      "text": "#f8f1e3",
+      "accent": "#c8bca5",
+      "accent2": "#afb782",
+      "pine": "#887f6c",
+      "deep": "#5c5445"
+    }
+  },
+  "Benigoi": {
+    "blurb": "Deep red from head to tail",
+    "harmony": "monochromatic",
+    "fish": [
+      "#b3261e",
+      "#d4432e"
+    ],
+    "colors": {
+      "base": "#341411",
+      "surface": "#34211e",
+      "overlay": "#402623",
+      "highlight": "#614542",
+      "muted": "#8b7471",
+      "subtle": "#cab9b7",
+      "text": "#ffedeb",
+      "accent": "#ffa096",
+      "accent2": "#f09a57",
+      "pine": "#c35d54",
+      "deep": "#8a3731"
+    }
+  },
+  "Kigoi": {
+    "blurb": "Bright lemon yellow all over",
+    "harmony": "analogous",
+    "fish": [
+      "#f2d64b",
+      "#e8c22a"
+    ],
+    "colors": {
+      "base": "#251f01",
+      "surface": "#2a2717",
+      "overlay": "#322e19",
+      "highlight": "#514e38",
+      "muted": "#7e7b67",
+      "subtle": "#c0beb0",
+      "text": "#f5f2e3",
+      "accent": "#f7ac4d",
+      "accent2": "#c3b351",
+      "pine": "#ad721c",
+      "deep": "#774a00"
+    }
+  },
+  "Ogon": {
+    "blurb": "Single-colour metallic gold",
+    "harmony": "analogous",
+    "fish": [
+      "#d9a93b",
+      "#f0cf6e"
+    ],
+    "colors": {
+      "base": "#291d06",
+      "surface": "#2d2519",
+      "overlay": "#362c1c",
+      "highlight": "#564c3b",
+      "muted": "#847967",
+      "subtle": "#c5bdb0",
+      "text": "#f9f1e3",
+      "accent": "#fba676",
+      "accent2": "#d3aa63",
+      "pine": "#b16d46",
+      "deep": "#7c4524"
+    }
+  },
+  "Platinum Ogon": {
+    "blurb": "Metallic silver-white with a cool shine",
+    "harmony": "monochromatic",
+    "fish": [
+      "#e6e8ea",
+      "#c9ced4"
+    ],
+    "colors": {
+      "base": "#192027",
+      "surface": "#23272b",
+      "overlay": "#292e34",
+      "highlight": "#484e54",
+      "muted": "#6d7c8c",
+      "subtle": "#b4bfca",
+      "text": "#e8f3ff",
+      "accent": "#a7c1dd",
+      "accent2": "#a8addf",
+      "pine": "#6e8399",
+      "deep": "#465769"
+    }
+  },
+  "Midorigoi": {
+    "blurb": "A rare koi with see-through green scales",
+    "harmony": "analogous",
+    "fish": [
+      "#8fbf4a",
+      "#c7d97a"
+    ],
+    "colors": {
+      "base": "#12250e",
+      "surface": "#1f2a1d",
+      "overlay": "#243221",
+      "highlight": "#435240",
+      "muted": "#717f6e",
+      "subtle": "#b7c1b5",
+      "text": "#ebf5e9",
+      "accent": "#43dab0",
+      "accent2": "#b6b857",
+      "pine": "#009675",
+      "deep": "#00654e"
+    }
+  },
+  "Chagoi": {
+    "blurb": "Calm, friendly koi the colour of tea",
+    "harmony": "analogous",
+    "fish": [
+      "#8b6a46",
+      "#b08a5c"
+    ],
+    "colors": {
+      "base": "#291c12",
+      "surface": "#2c251f",
+      "overlay": "#352c24",
+      "highlight": "#554b43",
+      "muted": "#887769",
+      "subtle": "#c8bbb1",
+      "text": "#fcefe5",
+      "accent": "#ebaca1",
+      "accent2": "#d4a783",
+      "pine": "#a47269",
+      "deep": "#724942"
+    }
+  },
+  "Goshiki": {
+    "blurb": "“Five colours”: indigo net scales over red and white",
+    "harmony": "tetradic",
+    "fish": [
+      "#3a4a6b",
+      "#c0392b",
+      "#e9e4dc"
+    ],
+    "colors": {
+      "base": "#141e36",
+      "surface": "#202634",
+      "overlay": "#252e40",
+      "highlight": "#444d61",
+      "muted": "#727a8d",
+      "subtle": "#b7becb",
+      "text": "#ecf2ff",
+      "accent": "#ff99c2",
+      "accent2": "#8caffe",
+      "pine": "#b75f84",
+      "deep": "#803a58"
+    }
+  },
+  "Kujaku": {
+    "blurb": "Peacock koi: metallic white with orange and a dark net",
+    "harmony": "triadic",
+    "fish": [
+      "#eae6dc",
+      "#e07a2a",
+      "#3a3a3a"
+    ],
+    "colors": {
+      "base": "#281d14",
+      "surface": "#2c2520",
+      "overlay": "#352c25",
+      "highlight": "#5c493a",
+      "muted": "#887769",
+      "subtle": "#c8bbb1",
+      "text": "#fcefe5",
+      "accent": "#ffa659",
+      "accent2": "#42cab4",
+      "pine": "#b36d2a",
+      "deep": "#7e4503"
+    }
+  },
+  "Ai Goromo": {
+    "blurb": "“Indigo robe”: red patches netted in blue-purple scales on a white body",
+    "harmony": "analogous",
+    "fish": [
+      "#f5f2ec",
+      "#c4312f",
+      "#4a3d8c"
+    ],
+    "colors": {
+      "base": "#28182f",
+      "surface": "#2c2230",
+      "overlay": "#35283a",
+      "highlight": "#54475a",
+      "muted": "#817587",
+      "subtle": "#c3bac7",
+      "text": "#f7eefb",
+      "accent": "#fd97d2",
+      "accent2": "#a9a6fa",
+      "pine": "#b26191",
+      "deep": "#7c3b62"
+    }
+  },
+  "Shusui": {
+    "blurb": "Scaleless sky-blue back with a dark centre line and red-orange sides",
+    "harmony": "split-complementary",
+    "fish": [
+      "#93b8d4",
+      "#d9542e",
+      "#2c4862"
+    ],
+    "colors": {
+      "base": "#002529",
+      "surface": "#152a2d",
+      "overlay": "#153336",
+      "highlight": "#365356",
+      "muted": "#668083",
+      "subtle": "#b0c2c4",
+      "text": "#e3f6f8",
+      "accent": "#00d6e7",
+      "accent2": "#ed90b5",
+      "pine": "#00919d",
+      "deep": "#006169"
+    }
+  },
+  "Tancho": {
+    "blurb": "Pure white with a single round red crown, like Japan's flag",
+    "harmony": "monochromatic",
+    "fish": [
+      "#f8f6f1",
+      "#f8f6f1",
+      "#d0102a"
+    ],
+    "colors": {
+      "base": "#231e1d",
+      "surface": "#292525",
+      "overlay": "#312d2c",
+      "highlight": "#504c4b",
+      "muted": "#8b7472",
+      "subtle": "#cab9b8",
+      "text": "#ffedec",
+      "accent": "#ffa09c",
+      "accent2": "#d7a587",
+      "pine": "#c55a5a",
+      "deep": "#8c3436"
+    }
+  },
+  "Sakura Ogon": {
+    "blurb": "Metallic cherry-blossom pink over a pearly body",
+    "harmony": "analogous",
+    "fish": [
+      "#f3d6d9",
+      "#e48a9c"
+    ],
+    "colors": {
+      "base": "#311520",
+      "surface": "#322127",
+      "overlay": "#3c262f",
+      "highlight": "#5d454e",
+      "muted": "#8a737b",
+      "subtle": "#c9b9be",
+      "text": "#feedf2",
+      "accent": "#eb9def",
+      "accent2": "#ed90b5",
+      "pine": "#a465a7",
+      "deep": "#723f75"
+    }
+  },
+  "Soragoi": {
+    "blurb": "Soft sky-grey with a fine net of darker scales",
+    "harmony": "analogous",
+    "fish": [
+      "#9fb4b8",
+      "#6f8a90"
+    ],
+    "colors": {
+      "base": "#0f2322",
+      "surface": "#1e2928",
+      "overlay": "#223130",
+      "highlight": "#41514f",
+      "muted": "#66807e",
+      "subtle": "#b0c2c0",
+      "text": "#e4f6f5",
+      "accent": "#92cead",
+      "accent2": "#79c0bb",
+      "pine": "#5c8d73",
+      "deep": "#375f4a"
+    }
+  },
+  "Karasugoi": {
+    "blurb": "“Crow koi”: jet black with an orange belly",
+    "harmony": "complementary",
+    "fish": [
+      "#1d1f22",
+      "#1d1f22",
+      "#e0762e"
+    ],
+    "colors": {
+      "base": "#1c2024",
+      "surface": "#242729",
+      "overlay": "#2b2e31",
+      "highlight": "#4a4e51",
+      "muted": "#6c7d8b",
+      "subtle": "#b4bfca",
+      "text": "#e7f4ff",
+      "accent": "#ffa747",
+      "accent2": "#8bb6dc",
+      "pine": "#b56d0a",
+      "deep": "#7b4700"
+    }
+  },
+  "Ochiba Shigure": {
+    "blurb": "Autumn leaves on water: brown patches over blue-grey",
+    "harmony": "split-complementary",
+    "fish": [
+      "#8c9aa6",
+      "#9a6a3c"
+    ],
+    "colors": {
+      "base": "#15202e",
+      "surface": "#21272f",
+      "overlay": "#262f3a",
+      "highlight": "#454e5a",
+      "muted": "#6f7c8c",
+      "subtle": "#b5bfcb",
+      "text": "#e9f3ff",
+      "accent": "#f0ab8d",
+      "accent2": "#72c1c0",
+      "pine": "#a87159",
+      "deep": "#754935"
+    }
+  },
+  "Hi Utsuri": {
+    "blurb": "Black body wrapped in fiery orange-red",
+    "harmony": "triadic",
+    "fish": [
+      "#1c1b1a",
+      "#e2552a"
+    ],
+    "colors": {
+      "base": "#2b1b15",
+      "surface": "#2c2422",
+      "overlay": "#352b28",
+      "highlight": "#61463c",
+      "muted": "#8b756d",
+      "subtle": "#cabab4",
+      "text": "#ffeee8",
+      "accent": "#ffa383",
+      "accent2": "#51cc92",
+      "pine": "#c35f3b",
+      "deep": "#8a3919"
+    }
+  },
+  "Aka Matsuba": {
+    "blurb": "Crimson with a dark pine-cone net on every scale",
+    "harmony": "tetradic",
+    "fish": [
+      "#c42b2b",
+      "#5a1d1d"
+    ],
+    "colors": {
+      "base": "#082424",
+      "surface": "#1b2a29",
+      "overlay": "#1e3232",
+      "highlight": "#365353",
+      "muted": "#668080",
+      "subtle": "#b0c2c2",
+      "text": "#e3f6f6",
+      "accent": "#ff9ea6",
+      "accent2": "#bcb554",
+      "pine": "#bd5f69",
+      "deep": "#853942"
+    }
+  },
+  "Shochikubai": {
+    "blurb": "An indigo-violet robe over a soft red and white body",
+    "harmony": "complementary",
+    "fish": [
+      "#efe9ee",
+      "#c84a5c",
+      "#4f3a8c"
+    ],
+    "colors": {
+      "base": "#201641",
+      "surface": "#26223b",
+      "overlay": "#2e2849",
+      "highlight": "#4c4964",
+      "muted": "#7a788b",
+      "subtle": "#bdbcca",
+      "text": "#f1f0ff",
+      "accent": "#bcb2ff",
+      "accent2": "#b7b931",
+      "pine": "#816dd2",
+      "deep": "#564597"
+    }
+  }
+}

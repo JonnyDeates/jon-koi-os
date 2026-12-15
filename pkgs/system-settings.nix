@@ -3,6 +3,7 @@
   yad,
   swaynotificationcenter,
   jonkoi,
+  palette,
 }:
 
 # yad dialog: shutdown schedule (+ postpone), Steam blocker, DND and the idle
@@ -10,7 +11,7 @@
 # Checkboxes apply on Save; Postpone and Inbox act immediately.
 # Styled by the shared yad stylesheet (pkgs/yad-css.nix).
 let
-  p = import ../modules/home/palette.nix; # colours for the label markup
+  p = palette; # colours for the label markup
 in
 writeShellApplication {
   name = "system-settings";
@@ -22,10 +23,14 @@ writeShellApplication {
   text = ''
     # Dark Adwaita as the base so anything the CSS misses still fits.
     export GTK_THEME=Adwaita:dark
+    # Pango colours: the koi theme of the day (modules/home/koi-theme), else the defaults.
+    koi_accent="${p.hex.koi}" koi_text="${p.hex.text}"
+    # shellcheck source=/dev/null
+    if [ -r "${p.themeDir}/colors.sh" ]; then . "${p.themeDir}/colors.sh"; fi
 
     # Labels are pango markup: escape what comes from other commands.
     esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
-    dim() { printf '<span foreground="${p.text}">%s</span>' "$1"; }
+    dim() { printf '<span foreground="%s">%s</span>' "$koi_text" "$1"; }
     # Section heading plus its body; a small gap above every section but the
     # first (FIRST is cleared in the main shell, since section runs in $(...)).
     FIRST=1
@@ -33,7 +38,7 @@ writeShellApplication {
       local gap=""
       if [ "$FIRST" -eq 0 ]; then gap='<span size="6pt"> </span>
     '; fi
-      printf '%s<span foreground="${p.koi}" weight="bold">%s</span>' "$gap" "$1"
+      printf '%s<span foreground="%s" weight="bold">%s</span>' "$gap" "$koi_accent" "$1"
       if [ -n "$2" ]; then printf '\n%s' "$2"; fi
     }
     tf() { if "$@" >/dev/null 2>&1; then echo TRUE; else echo FALSE; fi; }

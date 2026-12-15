@@ -43,6 +43,10 @@ let
     ];
     text = ''
           export GTK_THEME=Adwaita:dark
+          # Pango colours: the koi theme of the day (modules/home/koi-theme), else the defaults.
+          koi_accent="${p.hex.koi}" koi_text="${p.hex.text}"
+          # shellcheck source=/dev/null
+          if [ -r "${p.themeDir}/colors.sh" ]; then . "${p.themeDir}/colors.sh"; fi
           CONFIG_FILE="${configPath}"
 
           if systemctl --user is-active --quiet hyprsunset; then
@@ -68,9 +72,9 @@ let
             local gap=""
             if [ "''${2:-}" != first ]; then gap='<span size="6pt"> </span>
       '; fi
-            printf '%s<span foreground="${p.koi}" weight="bold">%s</span>' "$gap" "$1"
+            printf '%s<span foreground="%s" weight="bold">%s</span>' "$gap" "$koi_accent" "$1"
           }
-          dim() { printf '<span foreground="${p.text}">%s</span>' "$1"; }
+          dim() { printf '<span foreground="%s">%s</span>' "$koi_text" "$1"; }
 
           # NUM fields take VAL!MIN..MAX!STEP(!PRECISION).
           # Save is 0 (even codes print the form), Cancel 1, Escape 252.

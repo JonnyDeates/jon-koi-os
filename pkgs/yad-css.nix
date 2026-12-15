@@ -1,14 +1,15 @@
-{ writeText }:
+{ writeText, palette }:
 
-# Shared GTK CSS for the repo's yad dialogs (system-settings, gamma-gui,
+# Shared GTK CSS for the repo's yad dialogs (system-settings, night-light,
 # list-hypr-bindings), from the shared palette (modules/home/palette.nix).
 # Pass it with `--css=<this file>` and run yad with GTK_THEME=Adwaita:dark so
 # anything not covered here still matches. The first bottom button is the
 # accent, so put the confirming one (Save) first.
 let
-  p = import ../modules/home/palette.nix;
+  p = palette;
 in
 writeText "jonkoi-yad.css" ''
+  ${p.cssImport}
   /* See-through tint; Hyprland frosts what is behind (blur variant frost).
      Only the window is tinted so the inner boxes don't stack the alpha. */
   dialog, dialog > box, .dialog-vbox { background-color: transparent; }

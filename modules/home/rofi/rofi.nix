@@ -24,17 +24,21 @@
       theme =
         let
           inherit (config.lib.formats.rasi) mkLiteral;
+          # palette.koi is "@koi_accent"; rofi names its variables "@koi-accent" (no "_").
+          rasi = c: mkLiteral (builtins.replaceStrings [ "_" ] [ "-" ] c);
         in
         {
+          # @koi-* variables: the koi theme of the day (modules/home/koi-theme).
+          "@import" = "${palette.themeDir}/colors.rasi";
           "*" = {
             bg = mkLiteral palette.black;
             bg-alt = mkLiteral palette.gold;
-            foreground = mkLiteral palette.surface;
-            selected = mkLiteral palette.koi;
-            active = mkLiteral palette.pine;
+            foreground = rasi palette.surface;
+            selected = rasi palette.koi;
+            active = rasi palette.pine;
             text-selected = mkLiteral palette.black;
             text-color = mkLiteral palette.white;
-            border-color = mkLiteral palette.highlightMid;
+            border-color = rasi palette.highlightMid;
             urgent = mkLiteral palette.gold;
           };
           "window" = {

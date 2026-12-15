@@ -41,6 +41,7 @@ with lib;
     mainwindow_skip_taskbar = 1
   '';
   gtk.gtk3.extraCss = ''
+    ${palette.cssImport}
     #gsimplecal { background-color: alpha(${palette.base}, 0.6); padding: 8px; }
     #gsimplecal calendar {
       background-color: transparent;
@@ -110,7 +111,7 @@ with lib;
           tooltip-format = "<big>{:%A, %d.%B %Y }</big>\n<tt><small>{calendar}</small></tt>";
           calendar = {
             mode = "month";
-            format.today = "<span color='${palette.koi}'><b><u>{}</u></b></span>";
+            format.today = "<b><u>{}</u></b>"; # pango needs a literal colour; the theme's isn't known here
           };
           # gsimplecal popup (configured below); running it again closes it.
           on-click = "${pkgs.gsimplecal}/bin/gsimplecal";
@@ -195,6 +196,7 @@ with lib;
     ];
     style = concatStrings [
       ''
+        ${palette.cssImport}
         * {
           font-family: ${palette.font};
           font-size: 16px;

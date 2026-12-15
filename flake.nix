@@ -56,7 +56,7 @@
                 (final: _prev: {
                   jonkoi = import ./pkgs {
                     pkgs = final;
-                    inherit hostVars;
+                    inherit hostVars username;
                   };
                 })
               ];

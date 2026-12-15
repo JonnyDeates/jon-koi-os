@@ -47,10 +47,10 @@ let
     // {
       size = "150, 140";
       position = "${toString b.x}, ${toString bottom}";
-      color = "rgba(35, 33, 54, 0.55)"; # palette.base, translucent
+      color = "$koi_glass"; # theme base, translucent (koi-theme hyprlock.conf)
       rounding = 18;
       border_size = 2;
-      border_color = palette.hypr palette.highlightMid;
+      border_color = "$koi_highlight";
       onclick = b.cmd;
       zindex = 1;
     };
@@ -73,7 +73,7 @@ let
       inherit (b) text;
       font_family = palette.font;
       font_size = 14;
-      color = palette.hypr palette.text;
+      color = "$koi_text";
       position = "${toString b.x}, ${toString (bottom + 18)}";
       onclick = b.cmd;
       zindex = 2;
@@ -83,6 +83,8 @@ in
   programs.hyprlock = {
     enable = true;
     settings = {
+      # $koi_* colours: the koi theme of the day (modules/home/koi-theme).
+      source = [ "${palette.themeDir}/hyprlock.conf" ];
       general = {
         disable_loading_bar = false;
         grace = 3;
@@ -103,9 +105,9 @@ in
           monitor = hostVars.primaryMonitor;
           dots_center = true;
           fade_on_empty = false;
-          font_color = palette.hypr palette.text;
-          inner_color = palette.hypr palette.highlightMid;
-          outer_color = palette.hypr palette.black;
+          font_color = "$koi_text";
+          inner_color = "$koi_highlight";
+          outer_color = palette.hypr palette.hex.black;
           outline_thickness = 2;
           placeholder_text = "Enter Password";
           rounding = 16;
@@ -118,7 +120,7 @@ in
           monitor = hostVars.primaryMonitor;
           text = "$USER";
           font_size = "48";
-          color = palette.hypr palette.text;
+          color = "$koi_text";
           valign = "center";
           halign = "center";
           position = "0, 0";
@@ -127,7 +129,7 @@ in
           monitor = hostVars.primaryMonitor;
           text = "$TIME";
           font_size = "72";
-          color = palette.hypr palette.text;
+          color = "$koi_text";
           valign = "center";
           halign = "center";
           position = "0, 144";
@@ -136,7 +138,7 @@ in
           monitor = hostVars.primaryMonitor;
           text = "Failure Count: $ATTEMPTS";
           font_size = "12";
-          color = palette.hypr palette.love;
+          color = palette.hypr palette.hex.love;
           valign = "bottom";
           halign = "right";
           position = "-20, 0";

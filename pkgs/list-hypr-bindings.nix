@@ -3,6 +3,7 @@
   writeShellApplication,
   yad,
   jonkoi,
+  palette,
   binds,
 }:
 
@@ -10,7 +11,13 @@
 # that produces the Hyprland config). Styled by the shared yad stylesheet
 # (pkgs/yad-css.nix); cells are pango markup, so every value is XML-escaped.
 let
-  p = import ../modules/home/palette.nix;
+  # Theme colours go in as placeholders, swapped for "$koi_*" shell variables
+  # after quoting (fill), so the cheat sheet follows the koi theme of the day.
+  p = {
+    koi = "@KOI@";
+    text = "@TEXT@";
+  };
+  fill = builtins.replaceStrings [ "@KOI@" "@TEXT@" ] [ "'\"$koi_accent\"'" "'\"$koi_text\"'" ];
 
   # U+F313, the Nerd Font NixOS logo (Font Logos range), built from its codepoint
   # so it can't be mangled by an editor.
@@ -53,7 +60,7 @@ let
   rows = builtins.filter (b: b.cheat or true) binds;
   row =
     b:
-    lib.concatMapStringsSep " " lib.escapeShellArg [
+    lib.concatMapStringsSep " " (s: fill (lib.escapeShellArg s)) [
       (keyLabel b)
       (lib.escapeXML b.desc)
       (dim (command b))
@@ -66,6 +73,9 @@ writeShellApplication {
   runtimeInputs = [ yad ];
   text = ''
     export GTK_THEME=Adwaita:dark
+    koi_accent="${palette.hex.koi}" koi_text="${palette.hex.text}"
+    # shellcheck source=/dev/null
+    if [ -r "${palette.themeDir}/colors.sh" ]; then . "${palette.themeDir}/colors.sh"; fi
     yad --width=1080 --height=720 \
       --center \
       --fixed \
@@ -73,7 +83,7 @@ writeShellApplication {
       --title="Hyprland Keybindings" \
       --window-icon=input-keyboard \
       --css=${jonkoi.yad-css} \
-      --text=${lib.escapeShellArg header} \
+      --text=${fill (lib.escapeShellArg header)} \
       --no-buttons \
       --list \
       --search-column=2 \

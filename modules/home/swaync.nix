@@ -58,6 +58,7 @@
       };
     };
     style = ''
+      ${palette.cssImport}
       * {
         font-family: ${palette.font};
         font-weight: bold;

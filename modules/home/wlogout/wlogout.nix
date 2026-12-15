@@ -42,6 +42,7 @@
       }
     ];
     style = ''
+      ${palette.cssImport}
       * {
         font-family: "${palette.font}", sans-serif;
       	background-image: none;

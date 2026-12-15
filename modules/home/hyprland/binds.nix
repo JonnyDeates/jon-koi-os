@@ -66,6 +66,7 @@ in
   (exec superShift "W" "web-search" "Search websites (Nix packages, YouTube, ...)")
   (exec superAlt "W" "space-wallpaper-toggle" "Toggle animated wallpaper")
   (exec superShift "N" "swaync-client -rs" "Reload swaync styling")
+  (exec superShift "T" "koi-theme pick" "Pick a koi theme")
   (exec super "W" browser "Web browser")
   (exec super "E" "emopicker9000" "Emoji picker")
   (exec super "S" "screenshootin" "Screenshot a region")

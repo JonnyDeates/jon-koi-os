@@ -1,6 +1,7 @@
+{ username, ... }:
 {
   # Shared colours/font for every home module (see palette.nix).
-  _module.args.palette = import ./palette.nix;
+  _module.args.palette = import ./palette.nix { inherit username; };
 
   imports = [
     ./files.nix
@@ -14,6 +15,7 @@
     ./swaync.nix
     ./waybar.nix
     ./night-light.nix
+    ./koi-theme
     ./session.nix
     ./deskthing.nix
     ./docker-apps.nix
