@@ -17,6 +17,26 @@ let
   dir = palette.themeDir;
   themes = ./themes.json;
 
+  # Each theme's koi as a 256px PNG (fish.svg painted with its `fish` colours),
+  # for the notification and the picker. Named after the theme ("Kin Showa.png").
+  fishIcons =
+    pkgs.runCommand "koi-fish-icons"
+      {
+        nativeBuildInputs = [
+          pkgs.jq
+          pkgs.librsvg
+        ];
+      }
+      ''
+        mkdir -p $out
+        jq -r 'to_entries[] | [.key, .value.fish[0], (.value.fish[1] // .value.fish[0]), (.value.fish[2] // "none")] | @tsv' \
+          ${themes} | while IFS=$'\t' read -r name body pattern spots; do
+          sed -e "s/@BODY@/$body/g" -e "s/@PATTERN@/$pattern/g" -e "s/@SPOTS@/$spots/g" \
+            ${./fish.svg} > "$out/$name.svg"
+          rsvg-convert -w 256 -h 256 "$out/$name.svg" -o "$out/$name.png"
+        done
+      '';
+
   koiTheme = pkgs.writeShellApplication {
     name = "koi-theme";
     runtimeInputs = with pkgs; [
@@ -76,7 +96,7 @@ let
       announce() {
         local blurb
         blurb=$(jq -r --arg n "$1" '.[$n].blurb' "$THEMES")
-        notify-send -a "Koi theme" -i preferences-desktop-theme "Today's koi: $1" "$blurb" 2>/dev/null || true
+        notify-send -a "Koi theme" -i "${fishIcons}/$1.png" "Today's koi: $1" "$blurb" 2>/dev/null || true
       }
 
       apply() { write "$1"; reload; announce "$1"; }
@@ -112,10 +132,11 @@ let
           cur=$(current)
           choice=$(
             {
-              echo "   Surprise me  —  a random koi"
-              jq -r --arg cur "$cur" 'to_entries[]
-                | "\(if .key == $cur then "● " else "   " end)\(.key)  —  \(.value.blurb)"' "$THEMES"
-            } | rofi -dmenu -i -p " Koi theme" -no-custom || true
+              # Rows end in \0icon\x1f<path>: rofi shows each theme's koi beside it.
+              printf '   Surprise me  —  a random koi\0icon\x1fmedia-playlist-shuffle\n'
+              jq -r --arg cur "$cur" --arg icons "${fishIcons}" 'to_entries[]
+                | "\(if .key == $cur then "● " else "   " end)\(.key)  —  \(.value.blurb)\u0000icon\u001f\($icons)/\(.key).png"' "$THEMES"
+            } | rofi -dmenu -i -show-icons -p " Koi theme" -no-custom || true
           )
           [ -n "$choice" ] || exit 0
           name=$(sed -E 's/^(● |   )//; s/  —  .*//' <<< "$choice")
