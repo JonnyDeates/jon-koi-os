@@ -82,7 +82,7 @@
         background: alpha(${palette.base}, 0.7);
         padding: 10px;
         border-radius: 5px;
-        border: 2px solid ${palette.iris};
+        border: 2px solid ${palette.koi};
         margin: 0;
       }
       .notification-default-action {
@@ -106,7 +106,7 @@
         border: none
       }
       .notification-action {
-        border: 2px solid ${palette.iris};
+        border: 2px solid ${palette.koi};
         border-top: none;
         border-radius: 5px;
       }
@@ -138,13 +138,13 @@
         background: alpha(${palette.base}, 0.35);
         color: ${palette.text};
         caret-color: ${palette.text};
-        border: 1px solid ${palette.gold};
+        border: 1px solid ${palette.koi};
         border-radius: 5px
       }
       .inline-reply-button {
         margin-left: 4px;
         background: alpha(${palette.base}, 0.35);
-        border: 1px solid ${palette.gold};
+        border: 1px solid ${palette.koi};
         border-radius: 5px;
         color: ${palette.text}
       }
@@ -165,7 +165,7 @@
         font-size: 16px;
         font-weight: 700;
         background: transparent;
-        color: ${palette.green};
+        color: ${palette.koi};
         text-shadow: none
       }
       .time {
@@ -185,7 +185,7 @@
       }
       .control-center {
         background: alpha(${palette.base}, 0.55); /* frosted: layer_rule in hyprland.nix */
-        border: 2px solid ${palette.foam};
+        border: 2px solid ${palette.koi};
         border-radius: 5px;
       }
       .control-center-list {
