@@ -3,6 +3,9 @@
   ...
 }:
 {
+  # LocalSend: AirDrop-style transfers with the iPad/phones over the LAN
+  # (opens TCP/UDP 53317 in the firewall).
+  programs.localsend.enable = true;
 
   environment.systemPackages = with pkgs; [
     brave
