@@ -42,50 +42,6 @@
       "deep": "#863b37"
     }
   },
-  "Sanke": {
-    "blurb": "White body, red patches and small black accents",
-    "harmony": "split-complementary",
-    "fish": [
-      "#f7f4ef",
-      "#c8102e",
-      "#1b1b1b"
-    ],
-    "colors": {
-      "base": "#2a1b19",
-      "surface": "#2b2524",
-      "overlay": "#342b2b",
-      "highlight": "#5f4643",
-      "muted": "#8b7471",
-      "subtle": "#cab9b7",
-      "text": "#ffedeb",
-      "accent": "#ffa098",
-      "accent2": "#4acaad",
-      "pine": "#bd615b",
-      "deep": "#863b37"
-    }
-  },
-  "Showa": {
-    "blurb": "Black body wrapped in red and white",
-    "harmony": "complementary",
-    "fish": [
-      "#1b1b1b",
-      "#c8102e",
-      "#f7f4ef"
-    ],
-    "colors": {
-      "base": "#2d1916",
-      "surface": "#2f2321",
-      "overlay": "#392927",
-      "highlight": "#5d4743",
-      "muted": "#8b7470",
-      "subtle": "#cab9b6",
-      "text": "#ffedea",
-      "accent": "#ffa191",
-      "accent2": "#4dc4d7",
-      "pine": "#b86659",
-      "deep": "#813f35"
-    }
-  },
   "Kin Showa": {
     "blurb": "A Showa with a metallic, coppery sheen",
     "harmony": "complementary",
@@ -130,27 +86,6 @@
       "deep": "#5c5445"
     }
   },
-  "Benigoi": {
-    "blurb": "Deep red from head to tail",
-    "harmony": "monochromatic",
-    "fish": [
-      "#b3261e",
-      "#d4432e"
-    ],
-    "colors": {
-      "base": "#341411",
-      "surface": "#34211e",
-      "overlay": "#402623",
-      "highlight": "#614542",
-      "muted": "#8b7471",
-      "subtle": "#cab9b7",
-      "text": "#ffedeb",
-      "accent": "#ffa096",
-      "accent2": "#f09a57",
-      "pine": "#c35d54",
-      "deep": "#8a3731"
-    }
-  },
   "Kigoi": {
     "blurb": "Bright lemon yellow all over",
     "harmony": "analogous",
@@ -170,27 +105,6 @@
       "accent2": "#c3b351",
       "pine": "#ad721c",
       "deep": "#774a00"
-    }
-  },
-  "Ogon": {
-    "blurb": "Single-colour metallic gold",
-    "harmony": "analogous",
-    "fish": [
-      "#d9a93b",
-      "#f0cf6e"
-    ],
-    "colors": {
-      "base": "#291d06",
-      "surface": "#2d2519",
-      "overlay": "#362c1c",
-      "highlight": "#564c3b",
-      "muted": "#847967",
-      "subtle": "#c5bdb0",
-      "text": "#f9f1e3",
-      "accent": "#fba676",
-      "accent2": "#d3aa63",
-      "pine": "#b16d46",
-      "deep": "#7c4524"
     }
   },
   "Platinum Ogon": {
@@ -235,27 +149,6 @@
       "deep": "#00654e"
     }
   },
-  "Chagoi": {
-    "blurb": "Calm, friendly koi the colour of tea",
-    "harmony": "analogous",
-    "fish": [
-      "#8b6a46",
-      "#b08a5c"
-    ],
-    "colors": {
-      "base": "#291c12",
-      "surface": "#2c251f",
-      "overlay": "#352c24",
-      "highlight": "#554b43",
-      "muted": "#887769",
-      "subtle": "#c8bbb1",
-      "text": "#fcefe5",
-      "accent": "#ebaca1",
-      "accent2": "#d4a783",
-      "pine": "#a47269",
-      "deep": "#724942"
-    }
-  },
   "Goshiki": {
     "blurb": "“Five colours”: indigo net scales over red and white",
     "harmony": "tetradic",
@@ -276,28 +169,6 @@
       "accent2": "#8caffe",
       "pine": "#b75f84",
       "deep": "#803a58"
-    }
-  },
-  "Kujaku": {
-    "blurb": "Peacock koi: metallic white with orange and a dark net",
-    "harmony": "triadic",
-    "fish": [
-      "#eae6dc",
-      "#e07a2a",
-      "#3a3a3a"
-    ],
-    "colors": {
-      "base": "#281d14",
-      "surface": "#2c2520",
-      "overlay": "#352c25",
-      "highlight": "#5c493a",
-      "muted": "#887769",
-      "subtle": "#c8bbb1",
-      "text": "#fcefe5",
-      "accent": "#ffa659",
-      "accent2": "#42cab4",
-      "pine": "#b36d2a",
-      "deep": "#7e4503"
     }
   },
   "Ai Goromo": {
@@ -342,28 +213,6 @@
       "accent2": "#ed90b5",
       "pine": "#00919d",
       "deep": "#006169"
-    }
-  },
-  "Tancho": {
-    "blurb": "Pure white with a single round red crown, like Japan's flag",
-    "harmony": "monochromatic",
-    "fish": [
-      "#f8f6f1",
-      "#f8f6f1",
-      "#d0102a"
-    ],
-    "colors": {
-      "base": "#231e1d",
-      "surface": "#292525",
-      "overlay": "#312d2c",
-      "highlight": "#504c4b",
-      "muted": "#8b7472",
-      "subtle": "#cab9b8",
-      "text": "#ffedec",
-      "accent": "#ffa09c",
-      "accent2": "#d7a587",
-      "pine": "#c55a5a",
-      "deep": "#8c3436"
     }
   },
   "Sakura Ogon": {
@@ -451,27 +300,6 @@
       "deep": "#754935"
     }
   },
-  "Hi Utsuri": {
-    "blurb": "Black body wrapped in fiery orange-red",
-    "harmony": "triadic",
-    "fish": [
-      "#1c1b1a",
-      "#e2552a"
-    ],
-    "colors": {
-      "base": "#2b1b15",
-      "surface": "#2c2422",
-      "overlay": "#352b28",
-      "highlight": "#61463c",
-      "muted": "#8b756d",
-      "subtle": "#cabab4",
-      "text": "#ffeee8",
-      "accent": "#ffa383",
-      "accent2": "#51cc92",
-      "pine": "#c35f3b",
-      "deep": "#8a3919"
-    }
-  },
   "Aka Matsuba": {
     "blurb": "Crimson with a dark pine-cone net on every scale",
     "harmony": "tetradic",
@@ -513,6 +341,175 @@
       "accent2": "#b7b931",
       "pine": "#816dd2",
       "deep": "#564597"
+    }
+  },
+  "Ki Utsuri": {
+    "blurb": "Black body wrapped in lemon yellow",
+    "harmony": "complementary",
+    "fish": [
+      "#1c1b1a",
+      "#e9cf3a"
+    ],
+    "colors": {
+      "base": "#222011",
+      "surface": "#282720",
+      "overlay": "#302e25",
+      "highlight": "#524e35",
+      "muted": "#7e7b67",
+      "subtle": "#c0beb0",
+      "text": "#f5f2e3",
+      "accent": "#d5bf2e",
+      "accent2": "#a2a8ff",
+      "pine": "#928100",
+      "deep": "#625600"
+    }
+  },
+  "Hariwake": {
+    "blurb": "Metallic platinum with bright gold patterns",
+    "harmony": "analogous",
+    "fish": [
+      "#e6e4de",
+      "#e8b830"
+    ],
+    "colors": {
+      "base": "#241f14",
+      "surface": "#292620",
+      "overlay": "#312d25",
+      "highlight": "#554c3b",
+      "muted": "#837966",
+      "subtle": "#c4bdb0",
+      "text": "#f8f1e3",
+      "accent": "#bbc769",
+      "accent2": "#cfac62",
+      "pine": "#7e873a",
+      "deep": "#545b18"
+    }
+  },
+  "Kikusui": {
+    "blurb": "Scaleless platinum with orange chrysanthemum petals",
+    "harmony": "tetradic",
+    "fish": [
+      "#e9e7e1",
+      "#e8762a"
+    ],
+    "colors": {
+      "base": "#2a1c12",
+      "surface": "#2d241f",
+      "overlay": "#372b24",
+      "highlight": "#5c483b",
+      "muted": "#89766a",
+      "subtle": "#c8bbb2",
+      "text": "#fdefe5",
+      "accent": "#81d584",
+      "accent2": "#ec9c63",
+      "pine": "#4d9351",
+      "deep": "#2a642e"
+    }
+  },
+  "Gin Matsuba": {
+    "blurb": "Shining silver with a dark pine-cone net",
+    "harmony": "monochromatic",
+    "fish": [
+      "#d8dde2",
+      "#5c6670"
+    ],
+    "colors": {
+      "base": "#112325",
+      "surface": "#1f292a",
+      "overlay": "#233132",
+      "highlight": "#425052",
+      "muted": "#668083",
+      "subtle": "#b0c2c4",
+      "text": "#e3f6f8",
+      "accent": "#80cdd5",
+      "accent2": "#84b9d9",
+      "pine": "#4c8c93",
+      "deep": "#295e64"
+    }
+  },
+  "Kumonryu": {
+    "blurb": "“Dragon in the clouds”: scaleless black swirled with white",
+    "harmony": "monochromatic",
+    "fish": [
+      "#f2f2ee",
+      "#1a1d22"
+    ],
+    "colors": {
+      "base": "#182125",
+      "surface": "#22272a",
+      "overlay": "#282f32",
+      "highlight": "#474e52",
+      "muted": "#697e89",
+      "subtle": "#b1c0c8",
+      "text": "#e5f5fd",
+      "accent": "#58ccff",
+      "accent2": "#97b2df",
+      "pine": "#188cb7",
+      "deep": "#005e7d"
+    }
+  },
+  "Beni Kikokuryu": {
+    "blurb": "Metallic white, a black net and fiery orange-red patches",
+    "harmony": "triadic",
+    "fish": [
+      "#ebe8e2",
+      "#d9502c",
+      "#1d1d1d"
+    ],
+    "colors": {
+      "base": "#2c1a18",
+      "surface": "#2e2322",
+      "overlay": "#382a28",
+      "highlight": "#5f4643",
+      "muted": "#8b7471",
+      "subtle": "#cab9b7",
+      "text": "#ffedeb",
+      "accent": "#9ebdff",
+      "accent2": "#f4928a",
+      "pine": "#5d7dc8",
+      "deep": "#38528f"
+    }
+  },
+  "Budo Goromo": {
+    "blurb": "Grape-purple clusters over a white body",
+    "harmony": "analogous",
+    "fish": [
+      "#f2eef0",
+      "#6a2f5e"
+    ],
+    "colors": {
+      "base": "#2a1339",
+      "surface": "#2d2036",
+      "overlay": "#362543",
+      "highlight": "#54475d",
+      "muted": "#807688",
+      "subtle": "#c2bac8",
+      "text": "#f6eefc",
+      "accent": "#d9a4ff",
+      "accent2": "#a2a8ff",
+      "pine": "#9868bb",
+      "deep": "#694084"
+    }
+  },
+  "Shiro Utsuri": {
+    "blurb": "Ink-black body wrapped in snow white",
+    "harmony": "monochromatic",
+    "fish": [
+      "#1b1b1b",
+      "#f4f1ea"
+    ],
+    "colors": {
+      "base": "#201e22",
+      "surface": "#272628",
+      "overlay": "#2f2d30",
+      "highlight": "#4e4c4f",
+      "muted": "#807688",
+      "subtle": "#c2bac8",
+      "text": "#f6eefc",
+      "accent": "#c7b6d6",
+      "accent2": "#d1a0c0",
+      "pine": "#887a93",
+      "deep": "#5b5065"
     }
   }
 }

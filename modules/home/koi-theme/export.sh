@@ -14,5 +14,7 @@ sed -i -E \
   -e 's#, ThemeSpec \}#, type ThemeSpec }#' \
   -e 's#, Vision, #, type Vision, #' \
   "$work"/*.ts
-node --experimental-strip-types --no-warnings "$work/export.ts" > "$here/themes.json"
+# Written to a temp file first: a failed lookalike check leaves themes.json as it was.
+node --experimental-strip-types --no-warnings "$work/export.ts" > "$work/themes.json"
+mv "$work/themes.json" "$here/themes.json"
 echo "wrote $here/themes.json ($(grep -c '"blurb"' "$here/themes.json") themes)"
